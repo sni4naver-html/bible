@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>성경 자료 · 성경 연표와 바울의 행적 지도</title>
+<meta name="description" content="성경 연표와 사도행전 바울의 행적 지도를 한곳에서 엽니다.">
+<style>
+  :root{
+    --bg:#f7f5f0; --fg:#221f1c; --muted:#6d6760; --card:#fffdf9; --line:#ded7cb;
+    --accent:#2f6fb0; --accent-soft:#e8f0f8;
+    --serif:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo","Batang",serif;
+    --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --shadow:0 1px 2px rgba(35,32,31,.05),0 8px 24px rgba(35,32,31,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#17161a; --fg:#ece8e2; --muted:#a29c94; --card:#201f24; --line:#3a3840;
+      --accent:#8ab8ea; --accent-soft:#23303f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--fg); font-family:var(--sans);
+    display:flex; flex-direction:column; align-items:center;
+    padding:clamp(20px,6vw,56px) clamp(16px,5vw,32px) 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{width:100%;max-width:860px}
+  header{text-align:center;margin:0 0 clamp(24px,5vw,44px)}
+  h1{
+    font-family:var(--serif); font-size:clamp(26px,6.4vw,40px); line-height:1.25;
+    letter-spacing:-.015em; margin:0 0 10px; font-weight:700;
+  }
+  .sub{color:var(--muted); font-size:clamp(14px,3.6vw,16px); line-height:1.6; margin:0}
+  .rule{width:44px;height:2px;background:var(--accent);opacity:.55;margin:18px auto 0;border-radius:2px}
+
+  .grid{display:grid;gap:16px;grid-template-columns:1fr}
+  @media (min-width:680px){ .grid{grid-template-columns:1fr 1fr;gap:20px} }
+
+  a.card{
+    display:flex; flex-direction:column; gap:10px;
+    min-height:168px; padding:clamp(20px,4.4vw,28px);
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    color:inherit; text-decoration:none; box-shadow:var(--shadow);
+    transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a.card:hover{transform:translateY(-2px); border-color:var(--accent); box-shadow:0 2px 4px rgba(35,32,31,.06),0 14px 32px rgba(35,32,31,.10)}
+  a.card:active{transform:translateY(0)}
+  a.card:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+  .icon{
+    width:46px;height:46px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft); color:var(--accent);
+  }
+  .icon svg{width:26px;height:26px;display:block}
+  .name{font-family:var(--serif);font-size:clamp(19px,4.6vw,22px);font-weight:700;letter-spacing:-.01em;margin:0}
+  .desc{color:var(--muted);font-size:14.5px;line-height:1.62;margin:0}
+  .go{
+    margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:6px;
+    color:var(--accent);font-size:14px;font-weight:600;
+  }
+  .go svg{width:16px;height:16px}
+
+  footer{
+    margin-top:clamp(28px,6vw,48px);text-align:center;
+    color:var(--muted);font-size:12.5px;line-height:1.7;
+  }
+  @media (prefers-reduced-motion:reduce){
+    a.card{transition:none}
+    a.card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>성경 자료</h1>
+      <p class="sub">성경과 세계사의 흐름을 한눈에 보는 연표,<br>바울의 발자취를 따라가는 지도.</p>
+      <div class="rule"></div>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="./성경연표.html">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v16H4z"/><path d="M4 9.5h16M9 4v16"/>
+          </svg>
+        </span>
+        <h2 class="name">성경 연표</h2>
+        <p class="desc">성경 사건을 세계사·교회사와 나란히 놓고 시대별로 살펴보는 연표. 검색과 확대·축소로 원하는 시기를 찾아볼 수 있습니다.</p>
+        <span class="go">연표 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="./pmap.html">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4l6 2 5-2v14l-5 2-6-2-5 2V6z"/><path d="M9 4v14M15 6v14"/>
+          </svg>
+        </span>
+        <h2 class="name">바울의 행적 지도</h2>
+        <p class="desc">사도행전을 따라 회심과 전도여행, 예루살렘 공의회와 로마행까지 — 바울이 지난 길을 지도 위에 표시했습니다.</p>
+        <span class="go">지도 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </main>
+
+    <footer>
+      <p>모바일·태블릿·PC 어디서나 열립니다.</p>
+    </footer>
+  </div>
+</body>
+</html>
