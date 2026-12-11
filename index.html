@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>성경 자료 · 성경 연표와 바울의 행적 지도</title>
-<meta name="description" content="성경 연표와 사도행전 바울의 행적 지도를 한곳에서 엽니다.">
+<title>성경 자료 · 성경 연표와 왕조 목록, 바울의 행적 지도</title>
+<meta name="description" content="성경 연표와 왕조 목록, 사도행전 바울의 행적 지도를 한곳에서 엽니다.">
 <style>
   :root{
     --bg:#f7f5f0; --fg:#221f1c; --muted:#6d6760; --card:#fffdf9; --line:#ded7cb;
@@ -39,6 +39,10 @@
 
   .grid{display:grid;gap:16px;grid-template-columns:1fr}
   @media (min-width:680px){ .grid{grid-template-columns:1fr 1fr;gap:20px} }
+  @media (min-width:680px){
+    /* 카드가 홀수로 남을 때 마지막 카드는 한 줄을 다 쓴다 */
+    .grid > a.card:last-child:nth-child(odd){grid-column:1 / -1;min-height:150px}
+  }
 
   a.card{
     display:flex; flex-direction:column; gap:10px;
@@ -80,7 +84,7 @@
   <div class="wrap">
     <header>
       <h1>성경 자료</h1>
-      <p class="sub">성경과 세계사의 흐름을 한눈에 보는 연표,<br>바울의 발자취를 따라가는 지도.</p>
+      <p class="sub">성경과 세계사의 흐름을 한눈에 보는 연표와 왕조 목록,<br>바울의 발자취를 따라가는 지도.</p>
       <div class="rule"></div>
     </header>
 
@@ -107,6 +111,19 @@
         <h2 class="name">바울의 행적 지도</h2>
         <p class="desc">사도행전을 따라 회심과 전도여행, 예루살렘 공의회와 로마행까지 — 바울이 지난 길을 지도 위에 표시했습니다.</p>
         <span class="go">지도 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card" href="./왕조목록.html">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8l4.5 4L12 6l4.5 6L21 8v10H3z"/><path d="M3 18h18"/>
+          </svg>
+        </span>
+        <h2 class="name">왕조 목록</h2>
+        <p class="desc">사울·다윗·솔로몬에서 분열왕국까지 — 북이스라엘과 남유다의 왕과 선지자를 BC 1051~586년 막대 연표로 한눈에 봅니다. 왕 목록과 선지자 보기, 연도 조회도 함께 있습니다.</p>
+        <span class="go">왕조 목록 열기
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </span>
       </a>
