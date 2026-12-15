@@ -1,0 +1,920 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="saved-edits">{"id":"mxo8nb6q","savedAt":"2026-12-15T05:05:39.938Z","edits":{"N05":{"years":"885","lx":-84},"N06":{"lx":86},"N18":{"lx":129,"years":"752"},"N15":{"years":"752~745","lx":-63},"N16":{"lx":-63}},"ro":true}</script>
+<title>왕조 목록</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap">
+<style>
+/* 레이아웃: 위에 제목·연도 조회, 아래에 탭. 연표는 시간이 아래로 흐르는 세로 축(북·남을 나란히). 선택한 항목은 화면 아래 시트에 표시. */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --ink:#1c2430; --mute:#5d6877; --line:#d5d9e0; --grid:#e6e9ee;
+  --north:#c4553c; --north-fill:#f7ded6; --south:#2d6aa8; --south-fill:#d9e7f6; --uni:#7d8a12; --uni-fill:#e4eeaa;
+  --pro:#a67c00; --pro-fill:#fbe7a1; --era:#8a93a1; --accent:#1f4e79; --warn:#a33;
+  --serif:'Noto Serif KR','Nanum Myeongjo',serif; --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --panel:#1b212a; --ink:#e6eaf0; --mute:#9aa5b4; --line:#323b48; --grid:#252d38;
+  --north:#ee8b72; --north-fill:#4a2a22; --south:#7db3ea; --south-fill:#213a54; --uni:#c6d24f; --uni-fill:#3e4a18;
+  --pro:#e6c14d; --pro-fill:#4d4116; --era:#8f9aaa; --accent:#8fbfee; --warn:#f08a8a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1b212a; --ink:#e6eaf0; --mute:#9aa5b4; --line:#323b48; --grid:#252d38;
+  --north:#ee8b72; --north-fill:#4a2a22; --south:#7db3ea; --south-fill:#213a54; --uni:#c6d24f; --uni-fill:#3e4a18;
+  --pro:#e6c14d; --pro-fill:#4d4116; --era:#8f9aaa; --accent:#8fbfee; --warn:#f08a8a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-family:var(--serif);font-size:26px;line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+.tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tools button{padding:2px 8px;font-size:12px;line-height:1.55;border-radius:5px}
+.tools input[type=text]{padding:2px 6px;font-size:12px;border-radius:5px}
+.tools .note{font-size:12px}
+.tbe{display:inline-flex;gap:2px;align-items:center}
+.tbe button{padding:2px 5px;font-size:11px}
+label.yr{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=number],input[type=text],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-width:0}
+input[type=number]{width:96px}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}button:disabled:hover{border-color:var(--line)}
+button.pri{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lookup{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+.lookup b{font-weight:700}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;border:1px solid transparent;cursor:pointer;background:var(--grid)}
+.chip.n{background:var(--north-fill);color:var(--ink);border-color:var(--north)}
+.chip.s{background:var(--south-fill);border-color:var(--south)}
+.chip.u{background:var(--uni-fill);border-color:var(--uni)}
+.chip.p{background:var(--pro-fill);border-color:var(--pro)}
+nav[role=tablist]{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 14px;white-space:nowrap;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.scroll{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid}
+svg{display:block}
+svg text{font-family:var(--sans);fill:var(--ink)}
+.kr{cursor:pointer}.kr:hover rect{stroke-width:2.2}
+.sel rect{stroke-width:3}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.04em;position:sticky;top:0;background:var(--panel)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--grid)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+/* 연표(원문 표 형식) */
+table.orig{table-layout:fixed;min-width:860px;font-size:14px}
+table.orig td{border:1px solid var(--line);text-align:center;vertical-align:middle;padding:4px 5px;font-size:14px;line-height:1.35;word-break:keep-all;color:var(--ink)}
+.orig td[data-k]{cursor:pointer}
+.orig td[data-k]:hover{filter:brightness(.96)}
+.orig .kn{font-size:15px;font-weight:700;display:block}
+.orig .al{display:block;font-size:12px;color:var(--mute)}
+.orig .fl{display:block;font-size:11.5px;color:var(--warn);font-weight:500}
+.orig .kingN{background:var(--north-fill)}.orig .kingS{background:var(--south-fill)}.orig .kingU{background:var(--uni-fill)}.orig .yrU{background:var(--panel);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.orig .prN,.orig .prS{background:var(--pro-fill)}
+.orig .yrN,.orig .yrS{background:var(--panel);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.orig .era{background:var(--grid);color:var(--mute);font-weight:700;font-size:15px;line-height:1.7}
+.orig .rev{background:var(--north-fill);color:var(--warn);font-size:12.5px;font-weight:700}
+.orig .rev small{display:block;font-size:10.5px;font-weight:400;opacity:.85}
+.orig .dyn{background:var(--north-fill);font-weight:700;font-size:13px;line-height:1.5;writing-mode:vertical-rl;letter-spacing:.15em}
+.orig .head,.orig .title{background:var(--line);font-weight:700;font-size:15px}
+.orig .title{font-family:var(--serif);font-size:17px;letter-spacing:.3em}
+.orig .desc{text-align:left;font-size:13.5px;vertical-align:top;padding:9px 11px;line-height:1.65;background:var(--panel)}
+.orig .foot,.orig .blank{border:0;background:none}
+.orig .pn{cursor:pointer;display:inline-block;padding:1px 3px;border-radius:4px;font-weight:500}
+.orig .pn.b{font-weight:800}
+.orig .pn.v{writing-mode:vertical-rl;padding:3px 1px;letter-spacing:.1em}
+.orig .pn:hover{text-decoration:underline}
+.orig td.hit{outline:3px solid var(--warn);outline-offset:-3px}
+.orig .pn.hit{outline:2px solid var(--warn);background:var(--panel);font-weight:700}
+.orig td.sel{outline:3px solid var(--accent);outline-offset:-3px}
+/* 선·악 색 (원문 표의 왕 칸 색) */
+:root{--q-g3:#5fe65f;--q-g2:#b2ffb2;--q-g1:#d8ffd8;--q-m:#ffefe5;--q-e1:#ffe5e5;--q-e2:#ffcbcb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--q-g3:#2f9a47;--q-g2:#2d6a3b;--q-g1:#24462f;--q-m:#5a4030;--q-e1:#4a2a2d;--q-e2:#7a3036}}
+:root[data-theme="dark"]{--q-g3:#2f9a47;--q-g2:#2d6a3b;--q-g1:#24462f;--q-m:#5a4030;--q-e1:#4a2a2d;--q-e2:#7a3036}
+.q-g3,.orig td.q-g3{background:var(--q-g3);color:var(--q-g3-fg,var(--ink))}.q-g2,.orig td.q-g2{background:var(--q-g2);color:var(--q-g2-fg,var(--ink))}.q-g1,.orig td.q-g1{background:var(--q-g1);color:var(--q-g1-fg,var(--ink))}
+.q-m,.orig td.q-m{background:var(--q-m);color:var(--q-m-fg,var(--ink))}.q-e1,.orig td.q-e1{background:var(--q-e1);color:var(--q-e1-fg,var(--ink))}.q-e2,.orig td.q-e2{background:var(--q-e2);color:var(--q-e2-fg,var(--ink))}
+.palp{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+.pl{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--ink)}
+input[type=color]{width:26px;height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+.mini{padding:1px 8px;font-size:12px}
+.colrow{margin-top:8px}
+.qchip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;border:1px solid var(--line);white-space:nowrap}
+.legend i{border-color:var(--line)}
+/* 끌기 */
+.tg{display:inline-flex;gap:6px;align-items:center;color:var(--ink);font-weight:500;cursor:pointer}
+.hd{fill:transparent;cursor:ns-resize}
+.hw{fill:transparent;cursor:ew-resize}
+.dragon .kr:hover .hw{fill:var(--accent);fill-opacity:.35}
+.dragon .kr{cursor:grab;touch-action:none}
+.dragon .kr:hover .hd{fill:var(--accent);fill-opacity:.35}
+#dragtip{position:fixed;z-index:30;background:var(--ink);color:var(--bg);padding:3px 9px;border-radius:6px;font-size:12.5px;pointer-events:none;font-variant-numeric:tabular-nums}
+.yrs{align-items:end}
+/* 시트 */
+#sheet{position:sticky;bottom:0;background:var(--panel);border:1px solid var(--accent);border-radius:10px 10px 0 0;padding:14px 16px;max-height:46vh;overflow:auto;box-shadow:0 -4px 18px rgba(0,0,0,.12);z-index:5}
+#sheet h2{font-family:var(--serif);font-size:19px;margin:0 0 4px}
+#sheet .meta{color:var(--mute);font-size:13px;margin-bottom:8px}
+#sheet .vs{font-size:13.5px;margin:3px 0}
+#sheet .vs q{quotes:none;color:var(--mute)}
+#sheet .vs b{color:var(--accent)}
+.x{float:right}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.edit label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.err{color:var(--warn);font-size:13px}
+.note{color:var(--mute);font-size:13px}
+.exp{display:grid;gap:14px}
+.exp h3{margin:0 0 6px;font-size:16px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.ro #tbedit,.ro #dirty,.ro label[for=dragon],.ro #palbtn,.ro .palp,.ro nav [data-tab=exp],.ro #sheet .edit,.ro #sheet .err,.ro #sheet .colrow,.ro #sheet details{display:none!important}
+#svdlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.svbox{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:420px;width:100%;display:grid;gap:10px}
+.svbox button[data-sv]{display:grid;gap:3px;text-align:left;padding:10px 12px;height:auto}
+.svbox small{color:var(--mute);font-size:12.5px;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;z-index:20}
+@media(max-width:560px){h1{font-size:22px}th,td{padding:5px 6px;font-size:13px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div><h1>왕조 목록</h1><p class="sub" id="sum">통일왕국 3명 · 북이스라엘 19명 · 남유다 20명 · 선지자 31명 · 선한 왕 10명 · 악한 왕 31명 · BC 1051 ~ 586</p></div>
+  <div class="tools" id="tools"><button id="undo" type="button" title="되돌리기 (Ctrl+Z)" disabled="">되돌리기</button><button id="redo" type="button" title="다시 실행 (Ctrl+Y)" disabled="">다시 실행</button><button id="save" type="button" class="pri" title="HTML로 저장 (Ctrl+S)">저장</button><button id="theme" type="button" title="밝은 화면과 어두운 화면 바꾸기">화면 밝기</button><span id="dirty" class="note" aria-live="polite" style="color: var(--warn);">저장 안 됨</span><button id="tbedit" type="button" title="툴바 버튼의 글자와 순서 바꾸기" aria-label="툴바 편집">⚙</button></div>
+</header>
+
+<div class="lookup">
+  <label class="yr" for="yr">연도 조회 BC <input id="yr" type="number" min="586" max="1051" inputmode="numeric" placeholder="예: 850"></label>
+  <span id="lk" class="note">연도를 넣으면 그 해에 재위한 왕과 선지자가 나오고, 연표에 가로선이 그어집니다.</span>
+</div>
+
+<nav role="tablist" aria-label="보기">
+  <button role="tab" data-tab="tbl" aria-selected="true">연표</button>
+  <button role="tab" data-tab="tl" aria-selected="false">막대 그래프</button>
+  <button role="tab" data-tab="kings" aria-selected="false">왕 목록</button>
+  <button role="tab" data-tab="pro" aria-selected="false">선지자</button>
+  <button role="tab" data-tab="exp" aria-selected="false">마이스워드로 내보내기</button>
+</nav>
+
+<main id="view"><div class="panel"><div class="legend"><label class="tg" for="qon"><input id="qon" type="checkbox"> 선·악 색</label><span><i style="background:var(--north-fill);border-color:var(--north)"></i>북이스라엘</span><span><i style="background:var(--south-fill);border-color:var(--south)"></i>남유다</span><span><i style="background:var(--uni-fill);border-color:var(--uni)"></i>통일왕국</span><span><i style="background:var(--pro-fill);border-color:var(--pro)"></i>선지자</span><span>연도는 모두 BC</span></div><div class="scroll"><table class="orig"><colgroup><col style="width:4.53%"><col style="width:2.54%"><col style="width:2.54%"><col style="width:4.69%"><col style="width:4.15%"><col style="width:13.25%"><col style="width:8.12%"><col style="width:11.01%"><col style="width:5.24%"><col style="width:11.01%"><col style="width:18.65%"><col style="width:4.96%"><col style="width:4.66%"><col style="width:4.66%"></colgroup><tbody><tr style="height:38px"><td class="blank" colspan="2" rowspan="1"></td><td class="title" colspan="12" rowspan="1">왕 조 목 록</td></tr><tr style="height:55px"><td class="desc" colspan="8" rowspan="4">사무엘을 통해 기름 부어진 이스라엘 초대 왕 사울은 하나님에 대한 불순종으로 인해 폐위되고, 하나님의 마음에 합한 사람이라는 평을 받는 다윗이 이스라엘 왕으로 등극하여 다윗 왕조가 시작 된다. 이스라엘은 다윗의 아들 솔로몬 때에 하나님의 성전을 완공하고 왕국 최고의 전성기를 누렸으나 솔로몬이 죽던 해에 남쪽 유다왕국과 북쪽 이스라엘왕국으로 나뉘어진다.</td><td class="era" colspan="1" rowspan="4">통<br>일<br>왕<br>국</td><td class="yrU" colspan="1" rowspan="1" data-k="U1">1051 ~ 1011</td><td class="kingU" colspan="1" rowspan="1" data-k="U1"><b class="kn">사울</b></td><td class="prS" colspan="3" rowspan="1"><span class="pn" data-p="P01">사무엘</span></td></tr><tr style="height:55px"><td class="yrU" colspan="1" rowspan="1" data-k="U2">1011 ~ 971</td><td class="kingU" colspan="1" rowspan="1" data-k="U2"><b class="kn">다윗</b></td><td class="prS" colspan="3" rowspan="2"><span class="pn" data-p="P02">갓</span><br><span class="pn" data-p="P03">나단</span></td></tr><tr style="height:34px"><td class="yrU" colspan="1" rowspan="2" data-k="U3">970 ~ 931</td><td class="kingU" colspan="1" rowspan="2" data-k="U3"><b class="kn">솔로몬</b></td></tr><tr style="height:37px"><td class="prS" colspan="3" rowspan="1"><span class="pn" data-p="P04">아히야</span></td></tr><tr style="height:34px"><td class="head" colspan="4" rowspan="1">선지자</td><td class="head" colspan="3" rowspan="1">북이스라엘</td><td class="head" colspan="1" rowspan="1">연도</td><td class="head" colspan="1" rowspan="1"></td><td class="head" colspan="1" rowspan="1">연도</td><td class="head" colspan="1" rowspan="1">남유다</td><td class="head" colspan="3" rowspan="1">선지자</td></tr><tr style="height:54px"><td class="prN" colspan="4" rowspan="3"><span class="pn" data-p="P05">아히야</span></td><td class="kingN" colspan="3" rowspan="2" data-k="N01"><b class="kn">여로보암</b></td><td class="yrN" colspan="1" rowspan="2" data-k="N01">931 ~ 910</td><td class="era" colspan="1" rowspan="8">전<br>쟁</td><td class="yrS" colspan="1" rowspan="1" data-k="S01">931 ~ 914</td><td class="kingS" colspan="1" rowspan="1" data-k="S01"><b class="kn">르호보암</b></td><td class="prS" colspan="3" rowspan="2"><span class="pn" data-p="P14">잇도</span><br><span class="pn" data-p="P15">스마야</span></td></tr><tr style="height:37px"><td class="yrS" colspan="1" rowspan="1" data-k="S02">914 ~ 911</td><td class="kingS" colspan="1" rowspan="1" data-k="S02"><b class="kn">아비야</b><span class="al">(아비얌)</span></td></tr><tr style="height:34px"><td class="kingN" colspan="3" rowspan="2" data-k="N02"><b class="kn">나답</b><span class="fl">피살 · killed</span></td><td class="yrN" colspan="1" rowspan="2" data-k="N02">910 ~ 909</td><td class="yrS" colspan="1" rowspan="6" data-k="S03">911 ~ 870</td><td class="kingS" colspan="1" rowspan="6" data-k="S03"><b class="kn">아사</b></td><td class="prS" colspan="3" rowspan="6"><span class="pn" data-p="P16">아사랴(오뎃)</span><br><span class="pn" data-p="P17">하나니</span></td></tr><tr style="height:34px"><td class="prN" colspan="4" rowspan="3"><span class="pn" data-p="P06">예후</span></td></tr><tr style="height:43px"><td class="kingN" colspan="2" rowspan="1" data-k="N03"><b class="kn">바아사</b></td><td class="rev" colspan="1" rowspan="1">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="1" data-k="N03">909 ~ 886</td></tr><tr style="height:37px"><td class="kingN" colspan="3" rowspan="1" data-k="N04"><b class="kn">엘라</b><span class="fl">피살 · killed</span></td><td class="yrN" colspan="1" rowspan="1" data-k="N04">886 ~ 885</td></tr><tr style="height:37px"><td class="prN" colspan="4" rowspan="2"></td><td class="kingN" colspan="2" rowspan="1" data-k="N05"><b class="kn">시므리</b><span class="fl">자살 · suicide</span></td><td class="rev" colspan="1" rowspan="1">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="1" data-k="N05">885</td></tr><tr style="height:48px"><td class="dyn" colspan="1" rowspan="7">오므리왕조</td><td class="kingN" colspan="1" rowspan="1" data-k="N06"><b class="kn">오므리</b></td><td class="rev" colspan="1" rowspan="1">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="1" data-k="N06">885 ~ 874</td></tr><tr style="height:43px"><td class="prN" colspan="4" rowspan="4"><span class="pn" data-p="P07">엘리야</span><br><span class="pn" data-p="P08">미가야</span></td><td class="kingN" colspan="2" rowspan="1" data-k="N07"><b class="kn">아합</b></td><td class="yrN" colspan="1" rowspan="1" data-k="N07">874 ~ 853</td><td class="era" colspan="1" rowspan="6">화<br>해</td><td class="yrS" colspan="1" rowspan="4" data-k="S04">870 ~ 846</td><td class="kingS" colspan="1" rowspan="4" data-k="S04"><b class="kn">여호사밧</b></td><td class="prS" colspan="3" rowspan="3"><span class="pn" data-p="P18">예후</span><br><span class="pn" data-p="P19">야하시엘</span><br><span class="pn" data-p="P20">엘리에셀</span></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="1" data-k="N08"><b class="kn">아하시야</b></td><td class="yrN" colspan="1" rowspan="1" data-k="N08">853 ~ 852</td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="4" data-k="N09"><b class="kn">여호람</b><span class="al">(요람)</span><span class="fl">피살 · killed</span></td><td class="yrN" colspan="1" rowspan="4" data-k="N09">852 ~ 841</td></tr><tr style="height:34px"><td class="prS" colspan="3" rowspan="3"><span class="pn b" data-p="P21">오바댜</span></td></tr><tr style="height:34px"><td class="prN" colspan="4" rowspan="8"><span class="pn" data-p="P09">엘리사</span></td><td class="yrS" colspan="1" rowspan="1" data-k="S05">853 ~ 841</td><td class="kingS" colspan="1" rowspan="1" data-k="S05"><b class="kn">여호람</b><span class="al">(요람)</span></td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="1" data-k="S06">841</td><td class="kingS" colspan="1" rowspan="1" data-k="S06"><b class="kn">아하시야</b><span class="fl">피살 · killed</span></td></tr><tr style="height:45px"><td class="dyn" colspan="1" rowspan="9">예후왕조</td><td class="kingN" colspan="1" rowspan="2" data-k="N10"><b class="kn">예후</b></td><td class="rev" colspan="1" rowspan="2">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="2" data-k="N10">841 ~ 813</td><td class="era" colspan="1" rowspan="19">단<br>절</td><td class="yrS" colspan="1" rowspan="1" data-k="S07">841 ~ 835</td><td class="kingS" colspan="1" rowspan="1" data-k="S07"><b class="kn">아달랴</b><span class="fl">피살 · killed</span></td><td class="prS" colspan="3" rowspan="1"></td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="3" data-k="S08">834 ~ 795</td><td class="kingS" colspan="1" rowspan="3" data-k="S08"><b class="kn">요아스</b><span class="al">(여호아)</span><span class="fl">피살 · killed</span></td><td class="prS" colspan="3" rowspan="2"><span class="pn b" data-p="P22">요엘</span></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="1" data-k="N11"><b class="kn">여호아하스</b><span class="al">(요아하스)</span></td><td class="yrN" colspan="1" rowspan="1" data-k="N11">812 ~ 796</td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="2" data-k="N12"><b class="kn">요아스</b><span class="al">(여호아스)</span></td><td class="yrN" colspan="1" rowspan="2" data-k="N12">798 ~ 783</td><td class="prS" colspan="3" rowspan="9"></td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="2" data-k="S09">797 ~ 767</td><td class="kingS" colspan="1" rowspan="2" data-k="S09"><b class="kn">아마샤</b><span class="fl">피살 · killed</span></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="2" data-k="N13"><b class="kn">여로보암2세</b></td><td class="yrN" colspan="1" rowspan="2" data-k="N13">793 ~ 753</td></tr><tr style="height:34px"><td class="prN" colspan="1" rowspan="2"><span class="pn b v" data-p="P10">요나</span></td><td class="prN" colspan="2" rowspan="4"><span class="pn b v" data-p="P11">아모스</span></td><td class="prN" colspan="1" rowspan="13"><span class="pn b v" data-p="P12">호세아</span></td><td class="yrS" colspan="1" rowspan="7" data-k="S10">791 ~ 739</td><td class="kingS" colspan="1" rowspan="7" data-k="S10"><b class="kn">웃시야</b><span class="al">(아사랴)</span></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="2" data-k="N14"><b class="kn">스가랴</b><span class="fl">피살 · killed</span></td><td class="yrN" colspan="1" rowspan="2" data-k="N14">753(6달)</td></tr><tr style="height:34px"><td class="prN" colspan="1" rowspan="2"></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="2" data-k="N15"><b class="kn">살룸</b><span class="fl">피살 · killed</span></td><td class="rev" colspan="1" rowspan="2">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="2" data-k="N15">752 ~ 745</td></tr><tr style="height:34px"><td class="prN" colspan="3" rowspan="6"></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="2" data-k="N16"><b class="kn">므나헴</b></td><td class="rev" colspan="1" rowspan="2">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="2" data-k="N16">752 ~ 742</td></tr><tr style="height:34px"><td class="prS" colspan="1" rowspan="10"><span class="pn b v" data-p="P23">이사야</span></td><td class="prS" colspan="2" rowspan="1"></td></tr><tr style="height:38px"><td class="kingN" colspan="3" rowspan="1" data-k="N17"><b class="kn">브가히야</b><span class="fl">피살 · killed</span></td><td class="yrN" colspan="1" rowspan="1" data-k="N17">742 ~ 740</td><td class="yrS" colspan="1" rowspan="2" data-k="S11">751 ~ 736</td><td class="kingS" colspan="1" rowspan="2" data-k="S11"><b class="kn">요담</b></td><td class="prS" colspan="2" rowspan="7"><span class="pn b" data-p="P24">미가</span></td></tr><tr style="height:34px"><td class="kingN" colspan="2" rowspan="3" data-k="N18"><b class="kn">베가</b><span class="fl">피살 · killed</span></td><td class="rev" colspan="1" rowspan="3">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="3" data-k="N18">752</td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="3" data-k="S12">743 ~ 715</td><td class="kingS" colspan="1" rowspan="3" data-k="S12"><b class="kn">아하스</b></td></tr><tr style="height:34px"><td class="prN" colspan="3" rowspan="1"><span class="pn" data-p="P13">오뎃</span></td></tr><tr style="height:34px"><td class="prN" colspan="3" rowspan="2"></td><td class="kingN" colspan="2" rowspan="2" data-k="N19"><b class="kn">호세아</b></td><td class="rev" colspan="1" rowspan="2">반역<small>revolt</small></td><td class="yrN" colspan="1" rowspan="2" data-k="N19">731 ~ 722</td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="3" data-k="S13">728 ~ 699</td><td class="kingS" colspan="1" rowspan="3" data-k="S13"><b class="kn">히스기야</b></td></tr><tr style="height:34px"><td class="desc" colspan="8" rowspan="9">북왕국은 초대왕 여로보암 때 부터 단과 벧엘에 정치적인 목적의 송아지 우상을 세운다. 세계사 적으로는 다윗 보다 더 뛰어난 왕인 오므리로 인하여 부흥 하였으나 오므리의 그러한 외교 정책으로 인하여 바알 숭배가 국가적 종교로 들어오게 된다. 예후로 인해서 회복할 수 있는 기회가 있었으나 여전히 여로보암의 길과 바알 숭배에서 벗어나진 못했다. 19명의 왕이 제위 하는 동안 9개의 왕조가 들어설 정도로 불안한 모습이었다. 호세아를 마지막 왕으로 722년 앗수르의 살만에셀(혹은 사르곤)에 의해 멸망당하게 된다.</td><td class="era" colspan="1" rowspan="14">유<br>다<br>왕<br>국</td></tr><tr style="height:34px"><td class="prS" colspan="2" rowspan="3"></td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="3" data-k="S14">698 ~ 643</td><td class="kingS" colspan="1" rowspan="3" data-k="S14"><b class="kn">므낫세</b></td></tr><tr style="height:34px"><td class="prS" colspan="1" rowspan="3"></td></tr><tr style="height:34px"><td class="prS" colspan="2" rowspan="3"><span class="pn b" data-p="P25">나훔</span><br><span class="pn b" data-p="P26">스바냐</span><br><span class="pn" data-p="P27">훌다</span></td></tr><tr style="height:40px"><td class="yrS" colspan="1" rowspan="1" data-k="S15">642 ~ 640</td><td class="kingS" colspan="1" rowspan="1" data-k="S15"><b class="kn">아몬</b><span class="fl">피살 · killed</span></td></tr><tr style="height:39px"><td class="yrS" colspan="1" rowspan="2" data-k="S16">640 ~ 609</td><td class="kingS" colspan="1" rowspan="2" data-k="S16"><b class="kn">요시야</b><span class="fl">피살 · killed</span></td><td class="prS" colspan="1" rowspan="8"><span class="pn b v" data-p="P28">예레미야</span></td></tr><tr style="height:34px"><td class="prS" colspan="2" rowspan="4"><span class="pn b" data-p="P29">하박국</span></td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="2" data-k="S17">609(3달)</td><td class="kingS" colspan="1" rowspan="2" data-k="S17"><b class="kn">여호아하스</b><span class="al">(요아하스/살룸)</span></td></tr><tr style="height:34px"><td class="desc" colspan="8" rowspan="6">남왕국은 왕국의 분열 이후 20명의 왕이 재위하는 동안 다윗 왕조가 바뀌지 않고 유지 된다.(아달랴 제외) 북왕국과의 혼인으로 아달랴를 통해 바알 숭배가 들어오게 된다. 8명의 긍정적인 평가를 받은 왕들이 있었으나 남왕국도 므낫세 때에 가서는 하나님이 멸망시키기로 결정하실 지경으로 타락하게 된다. 그러나 하나님은 이러한 남왕국의 멸망을 결정하신 후에도 계속해서 회복을 준비하신다. 586년 바벨론 느부갓네살에 의해 성전이 파괴되어 멸망 당하게 된다.</td></tr><tr style="height:34px"><td class="yrS" colspan="1" rowspan="2" data-k="S18">609 ~ 598</td><td class="kingS" colspan="1" rowspan="2" data-k="S18"><b class="kn">여호야김</b><span class="al">(엘리야김)</span></td></tr><tr style="height:34px"><td class="prS" colspan="1" rowspan="3"><span class="pn b v" data-p="P30">다니엘</span></td><td class="prS" colspan="1" rowspan="1"></td></tr><tr style="height:49px"><td class="yrS" colspan="1" rowspan="1" data-k="S19">597(3달)</td><td class="kingS" colspan="1" rowspan="1" data-k="S19"><b class="kn">여호야긴</b><span class="al">(여고냐, 고니야)</span></td><td class="prS" colspan="1" rowspan="2"><span class="pn b v" data-p="P31">에스겔</span></td></tr><tr style="height:43px"><td class="yrS" colspan="1" rowspan="1" data-k="S20">597 ~ 586</td><td class="kingS" colspan="1" rowspan="1" data-k="S20"><b class="kn">시드기야</b><span class="al">(맛다니야)</span></td></tr></tbody></table></div><p class="note">왕·연도·선지자를 누르면 자세한 내용이 아래에 열립니다. 위의 연도 조회를 쓰면 그 해의 왕과 선지자에 테두리가 생깁니다. 선지자 칸의 위치는 원문 그대로이고, 연도 숫자가 없는 칸은 같은 줄의 왕과 같은 시기입니다.</p></div></main>
+<aside id="sheet" hidden="" aria-live="polite"></aside>
+</div>
+<div id="toast" hidden=""></div>
+
+<script>
+/* core.js - 앱과 마이스워드 모듈이 같이 쓰는 코드 (DOM 사용 안 함) */
+(function (root) {
+  'use strict';
+  const FLAG_KO = { killed: '피살', suicide: '자살' };
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  /* ---------- 데이터 도우미 ---------- */
+  function parseYears(str) {
+    const m = /^\s*(\d+)(?:\s*~\s*(\d+))?/.exec(str || '');
+    if (!m) return null;
+    const s = +m[1], e = m[2] ? +m[2] : s;
+    return { start: s, end: e };
+  }
+  function kingLabel(k) { return k.name + (k.alias ? '(' + k.alias + ')' : ''); }
+  function flagText(k) {
+    const a = [];
+    if (k.flag) a.push(FLAG_KO[k.flag] ? FLAG_KO[k.flag] + '(' + k.flag + ')' : k.flag);
+    if (k.revolt) a.push('반역으로 즉위(revolt)');
+    if (k.memo) a.push(k.memo);
+    return a.join(', ');
+  }
+  function byId(D) { const m = {}; D.kings.forEach(k => m[k.id] = k); return m; }
+  // 선지자 활동 시기: 표의 행 위치를 같은 쪽 왕 재위에 비례 대응시킨 추정값
+  function yearAtRow(D, side, rowPos, isEnd) {
+    const ks = D.kings.filter(k => k.side === side);
+    for (const k of ks) {
+      const a = k.rows[0], b = k.rows[1] + 1;
+      if (rowPos >= a && rowPos <= b) {
+        const f = (rowPos - a) / (b - a);
+        return k.start - f * (k.start - k.end);
+      }
+    }
+    return null;
+  }
+  function prophetSpan(D, p) {
+    if (p.span) return { start: p.span.start, end: p.span.end };
+    const s = yearAtRow(D, p.side, p.rows[0]);
+    let e = yearAtRow(D, p.side, p.rows[1] + 1);
+    if (e == null) e = yearAtRow(D, p.side, p.rows[1]);
+    if (s == null || e == null) return null;
+    return { start: Math.round(s), end: Math.round(e) };
+  }
+  function reigningAt(D, y) {
+    return D.kings.filter(k => k.start >= y && y >= k.end);
+  }
+  function refsOf(D, kid) { return D.refs.filter(r => r.king === kid); }
+  function link(r) { return "<a class='bible' href='#b" + r.book + '.' + r.ch + '.' + r.v + "'>" + esc(r.bk + ' ' + r.ch + ':' + r.v) + '</a>'; }
+  function phaseAt(D, y) { const p = D.phases.find(p => y <= p.start && y >= p.end); return p ? p.name : ''; }
+  const SIDE = { U: '통일왕국', N: '북이스라엘', S: '남유다' };
+
+  /* ---------- 마이스워드 항목(HTML) ---------- */
+  const C = { U: '#e4eeaa', N: '#fbdcd0', S: '#d6e6f8', P: '#fbe7a1', Y: '#eeeeee', H: '#cfcfcf', D: '#f3c4ad', R: '#ffc9c9', E: '#e4e4e4' };
+  const Q = { g3: { ko: '가장 선함', bg: '#5fe65f', grp: '선' }, g2: { ko: '매우 선함', bg: '#b2ffb2', grp: '선' }, g1: { ko: '선함', bg: '#d8ffd8', grp: '선' }, m: { ko: '혼합', bg: '#ffefe5', grp: '혼합' }, e1: { ko: '악함', bg: '#ffe5e5', grp: '악' }, e2: { ko: '매우 악함', bg: '#ffcbcb', grp: '악' } };
+  const QORDER = ['g3', 'g2', 'g1', 'm', 'e1', 'e2'];
+  const QBASE = {}; QORDER.forEach(q => QBASE[q] = Q[q].bg);
+  const setPalette = p => QORDER.forEach(q => { Q[q].bg = (p && p[q]) || QBASE[q]; });
+  const fgOf = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return '#000'; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150 ? '#000' : '#fff'; };
+  const qBg = k => (k && k.color) ? k.color : (k && Q[k.q]) ? Q[k.q].bg : (k ? C[k.side] : '');
+  const qKo = k => (k && Q[k.q]) ? Q[k.q].ko : '';
+  const TBL = 'border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:90%"';
+  const td = (txt, bg, extra) => '<td' + (bg ? ' bgcolor="' + bg + '" style="color:' + fgOf(bg) + '"' : '') + (extra || '') + '>' + txt + '</td>';
+
+  function gridCellColor(g) {
+    return { title: C.H, head: C.H, kingU: C.U, yrU: '#ffffff', kingN: C.N, yrN: C.Y, kingS: C.S, yrS: C.Y, prN: C.P, prS: C.P, era: C.E, dyn: C.D, rev: C.R, desc: '', foot: '', blank: '' }[g.k] || '';
+  }
+  function entryGrid(D) {
+    const g = D.grid, W = g.colw, tot = W.reduce((a, b) => a + b, 0);
+    const rows = [];
+    for (let r = 0; r < g.nrow - 1; r++) rows.push([]);
+    g.cells.filter(c => c.r < g.nrow - 1).sort((a, b) => a.r - b.r || a.c - b.c).forEach(c => {
+      let w = 0; for (let i = c.c; i < c.c + c.cs; i++) w += W[i];
+      let txt = c.t.map(esc).join('<br>');
+      if (c.k === 'desc') txt = '<span style="font-size:90%">' + txt + '</span>';
+      if (c.k === 'era') txt = c.t.map(esc).join('<br>');
+      if (c.k === 'dyn') txt = c.t.join('').split('').map(esc).join('<br>');
+      if (c.k === 'prN' || c.k === 'prS') txt = c.t.map(line => { const p = D.prophets.find(p => p.name === line && p.rows[0] === c.r && (c.c <= 3 ? p.side === 'N' : p.side !== 'N')); const e = p && p.vert ? line.split('').map(esc).join('<br>') : esc(line); return p && p.bold ? '<b>' + e + '</b>' : e; }).join('<br>');
+      let bg = gridCellColor(c);
+      { const m = /^king([NSU])$/.exec(c.k); const kk = m ? D.kings.find(k => k.side === m[1] && k.rows[0] === c.r) : (c.k === 'rev' ? D.kings.find(k => k.side === 'N' && k.rows[0] === c.r) : null); if (kk && (kk.color || Q[kk.q])) bg = qBg(kk); }
+      const bold = (c.k === 'title' || c.k === 'head') ? '<b>' + txt + '</b>' : txt;
+      rows[c.r].push('<td' + (bg ? ' bgcolor="' + bg + '" style="color:' + fgOf(bg) + '"' : '') + ' colspan="' + c.cs + '" rowspan="' + c.rs + '" width="' + (100 * w / tot).toFixed(1) + '%" align="center" valign="middle">' + bold + '</td>');
+    });
+    let h = '<p>원문 표를 그대로 옮긴 것입니다. 왕 칸의 색은 원문과 같습니다. 초록 계열은 선한 왕, 분홍 계열은 악한 왕입니다(진할수록 더 선하거나 더 악함). 선지자는 노란 칸이고, 굵은 글씨는 문서 선지자(기록 선지서를 남긴 선지자)입니다. 성경 근거 구절은 별도 항목에 있습니다.</p>';
+    h += '<table border="1" cellspacing="0" cellpadding="2" style="border-collapse:collapse;width:100%;font-size:75%;table-layout:fixed">';
+    h += '<tr>' + W.map(w => '<td style="border:0;padding:0" width="' + (100 * w / tot).toFixed(1) + '%"></td>').join('') + '</tr>';
+    h += rows.map(r => '<tr>' + r.join('') + '</tr>').join('') + '</table>';
+    return h;
+  }
+
+  function entryIntro(D, meta) {
+    const nN = D.kings.filter(k => k.side === 'N').length, nS = D.kings.filter(k => k.side === 'S').length;
+    return '<h3>' + esc(meta.title) + '</h3>' +
+      '<p>통일왕국(사울·다윗·솔로몬), 분열 후 북이스라엘(' + nN + '명)과 남유다(' + nS + '명)의 왕, 선지자, 재위 연도(BC)를 한 곳에 모은 자료입니다. 원본 문서의 \'왕조 목록\' 표를 바탕으로 했습니다.</p>' +
+      '<h4>구성</h4><ol><li>원문 왕조 표</li><li>연대 대조 (즉위 순서)</li><li>연대 막대표</li><li>통일왕국</li><li>북이스라엘</li><li>남유다</li><li>선지자</li><li>선·악 왕 구분</li><li>성경 근거 구절</li></ol>' +
+      '<h4>왕 칸의 색</h4><p>원문 표에서 왕 칸의 색으로 선한 왕과 악한 왕을 구별해 둔 것을 그대로 따랐습니다.</p><table ' + TBL + '>' + QORDER.map(q => '<tr>' + td('<b>' + Q[q].ko + '</b>', Q[q].bg, ' width="30%"') + td(Q[q].grp === '선' ? '선한 왕' : Q[q].grp === '악' ? '악한 왕' : '선과 악이 섞인 왕', '') + '</tr>').join('') + '</table><p><small>단계 이름은 색의 진하기에 따라 붙였습니다(원문에는 색만 있고 설명은 없습니다).</small></p>' +
+      '<h4>표기</h4><ul><li>연도는 모두 기원전(BC)입니다.</li><li><b>killed</b> 피살, <b>suicide</b> 자살, <b>revolt</b> 반역으로 왕위에 오름 (원문 표기).</li><li>괄호 안 이름은 같은 왕의 다른 이름입니다.</li><li>선지자 활동 시기는 원문 표의 위치를 왕의 재위에 맞춰 환산한 추정치입니다.</li></ul>' +
+      '<p>' + esc(meta.note || '') + '</p>';
+  }
+
+  function entryCompare(D) {
+    const evs = {};
+    D.kings.forEach(k => { (evs[k.start] = evs[k.start] || { U: [], N: [], S: [] })[k.side].push(k); });
+    const ys = Object.keys(evs).map(Number).sort((a, b) => b - a);
+    let h = '<p>왕이 즉위한 해를 기준으로 북이스라엘과 남유다를 나란히 놓았습니다. 같은 해의 즉위가 한 줄에 모입니다.</p><table ' + TBL + '><tr>' + ['BC', '시대', '통일왕국', '북이스라엘', '남유다'].map(t => td('<b>' + t + '</b>', C.H)).join('') + '</tr>';
+    ys.forEach(y => {
+      const e = evs[y], f = a => a.map(k => esc(kingLabel(k)) + (k.flag === 'killed' ? ' †' : '') + '<br><small>' + esc(k.years) + (qKo(k) ? ' · ' + qKo(k) : '') + '</small>').join('<br>'), cb = (a, s) => a.length === 1 ? qBg(a[0]) : a.length ? C[s] : '';
+      h += '<tr>' + td(y, C.Y, ' align="center"') + td(esc(phaseAt(D, y)), '') + td(f(e.U), cb(e.U, 'U')) + td(f(e.N), cb(e.N, 'N')) + td(f(e.S), cb(e.S, 'S')) + '</tr>';
+    });
+    return h + '</table><p>† 피살 / 시므리는 자살</p>';
+  }
+
+  function entryBars(D) {
+    const T0 = 1051, T1 = 586, STEP = 10, n = Math.ceil((T0 - T1) / STEP);
+    const col = y => Math.max(0, Math.min(n, Math.round((T0 - y) / STEP)));
+    let h = '<p>한 칸이 10년입니다. 막대의 위치로 재위 기간과 겹침을 볼 수 있습니다.</p><table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;font-size:70%;table-layout:fixed"><tr><td width="26%"></td>';
+    for (let i = 0; i < n; i++) h += '<td></td>';
+    h += '</tr><tr><td></td>';
+    // 눈금: 100년마다
+    for (let i = 0; i < n;) {
+      const nx = Math.min(n, (Math.floor(i / 10) + 1) * 10);
+      h += '<td colspan="' + (nx - i) + '" style="border-left:1px solid #888;font-size:90%">' + (T0 - i * STEP) + '</td>'; i = nx;
+    }
+    h += '</tr>';
+    const sec = [['U', '통일왕국'], ['N', '북이스라엘'], ['S', '남유다']];
+    sec.forEach(([s, nm]) => {
+      h += '<tr><td colspan="' + (n + 1) + '" bgcolor="' + C.H + '" style="color:#000"><b>' + nm + '</b></td></tr>';
+      D.kings.filter(k => k.side === s).forEach(k => {
+        const L = Math.min(n - 1, Math.floor((T0 - k.start) / STEP)), R = Math.min(n, Math.max(L + 1, Math.ceil((T0 - k.end) / STEP)));
+        h += '<tr><td style="white-space:nowrap;overflow:hidden">' + esc(k.name) + (k.flag === 'killed' ? ' †' : '') + ' <small>' + esc(k.years) + '</small></td>';
+        if (L > 0) h += '<td colspan="' + L + '"></td>';
+        h += '<td colspan="' + (R - L) + '" bgcolor="' + qBg(k) + '" style="border:1px solid #555"> </td>';
+        if (n - R > 0) h += '<td colspan="' + (n - R) + '"></td>';
+        h += '</tr>';
+      });
+    });
+    return h + '</table>';
+  }
+
+  function propList(D, ids) { return ids.join(', '); }
+  function kingRow(D, k, bg) {
+    const ps = D.prophets.filter(p => p.kings.includes(k.id)).map(p => esc(p.name));
+    const rf = refsOf(D, k.id).filter(r => r.bk).map(link).join(', ');
+    return '<tr>' + td('<b>' + esc(kingLabel(k)) + '</b>' + (qKo(k) ? '<br><small>' + qKo(k) + '</small>' : ''), qBg(k)) + td(esc(k.years), '', ' align="center"') + td(esc(flagText(k)), '') + td(ps.join(', '), '') + td(rf, '') + '</tr>';
+  }
+  const KHEAD = '<tr>' + ['왕', '재위(BC)', '표기', '같은 시기 선지자', '성경 근거'].map(t => td('<b>' + t + '</b>', C.H)).join('') + '</tr>';
+
+  function entryUnified(D) {
+    let h = '<p>' + esc(D.intro.unified) + '</p><table ' + TBL + '>' + KHEAD;
+    D.kings.filter(k => k.side === 'U').forEach(k => h += kingRow(D, k, C.U));
+    return h + '</table>';
+  }
+  function entrySide(D, side) {
+    const ks = D.kings.filter(k => k.side === side);
+    let h = '<p>' + esc(side === 'N' ? D.intro.north : D.intro.south) + '</p>';
+    if (side === 'N') {
+      const names = D.dynNames; const ds = [...new Set(ks.map(k => k.dynasty))];
+      ds.forEach(d => {
+        h += '<h4>제' + d + '왕조 (' + esc(names[d]) + ')</h4><table ' + TBL + '>' + KHEAD;
+        ks.filter(k => k.dynasty === d).forEach(k => h += kingRow(D, k, C.N));
+        h += '</table>';
+      });
+      h += '<p>왕조는 원문의 revolt 표시를 기준으로 나눴습니다(오므리왕조·예후왕조 이름은 원문 표기).</p>';
+    } else {
+      h += '<table ' + TBL + '>' + KHEAD;
+      ks.forEach(k => h += kingRow(D, k, C.S));
+      h += '</table>';
+    }
+    return h;
+  }
+  function entryProphets(D) {
+    const kb = byId(D);
+    let h = '<p>활동 시기는 원문 표에서 선지자 칸이 놓인 행을 같은 쪽 왕의 재위에 맞춰 환산한 <b>추정치</b>입니다.</p><table ' + TBL + '><tr>' + ['선지자', '소속', '활동 시기(추정 BC)', '대응하는 왕'].map(t => td('<b>' + t + '</b>', C.H)).join('') + '</tr>';
+    D.prophets.slice().sort((a, b) => ((prophetSpan(D, b) || {}).start || 0) - ((prophetSpan(D, a) || {}).start || 0)).forEach(p => {
+      const sp = prophetSpan(D, p);
+      h += '<tr>' + td((p.bold ? '<b>' + esc(p.name) + '</b>' : esc(p.name)), p.color || C.P) + td(SIDE[p.side], '') + td(sp ? sp.start + '~' + sp.end + (p.span ? ' (입력)' : '') : '', '', ' align="center"') + td(p.kings.map(i => esc(kb[i].name)).join(', '), '') + '</tr>';
+    });
+    return h + '</table>';
+  }
+  function entryQuality(D) {
+    const SN = { U: '통일', N: '북', S: '남' };
+    let h = '<p>원문 표의 왕 칸 색을 기준으로 나눈 것입니다. 초록 계열은 선한 왕, 분홍 계열은 악한 왕이고, 진할수록 정도가 큽니다. 단계 이름은 색의 진하기에 따라 붙였습니다.</p><table ' + TBL + '><tr>' + ['구분', '명', '왕(재위 BC)'].map(t => td('<b>' + t + '</b>', C.H)).join('') + '</tr>';
+    QORDER.forEach(q => {
+      const ks = D.kings.filter(k => k.q === q);
+      h += '<tr>' + td('<b>' + Q[q].ko + '</b>', Q[q].bg) + td(ks.length, '', ' align="center"') + td(ks.map(k => esc(SN[k.side] + ' ' + kingLabel(k)) + ' <small>' + esc(k.years) + '</small>').join('<br>') || '-', '') + '</tr>';
+    });
+    const good = D.kings.filter(k => k.q && Q[k.q].grp === '선').length, bad = D.kings.filter(k => k.q && Q[k.q].grp === '악').length, mix = D.kings.filter(k => k.q === 'm').length;
+    h += '</table><p>선한 왕 ' + good + '명 · 악한 왕 ' + bad + '명 · 혼합 ' + mix + '명</p>';
+    ['N', 'S'].forEach(s => {
+      const ks = D.kings.filter(k => k.side === s);
+      h += '<p><b>' + SIDE[s] + '</b>: ' + QORDER.map(q => { const n = ks.filter(k => k.q === q).length; return n ? Q[q].ko + ' ' + n : ''; }).filter(Boolean).join(', ') + '</p>';
+    });
+    return h;
+  }
+  function entryRefs(D) {
+    const kb = byId(D); let h = '<p>원문 표 아래의 성경 근거 구절입니다. 구절 표기를 누르면 성경으로 이동합니다. 본문은 원문 그대로입니다.</p>';
+    let cur = null;
+    D.refs.forEach(r => {
+      const k = kb[r.king];
+      if (cur !== k.id) { cur = k.id; h += '<h4>' + esc(SIDE[k.side]) + ' · ' + esc(kingLabel(k)) + ' <small>' + esc(k.years) + '</small></h4>'; }
+      h += r.bk ? '<p>' + link(r) + ' ' + esc(r.text) + '</p>' : '<p><i>' + esc(r.note) + '</i></p>';
+    });
+    return h;
+  }
+
+  function buildEntries(D, meta) {
+    meta = meta || { title: D.title };
+    const E = [
+      ['안내', entryIntro(D, meta)],
+      ['1. 원문 왕조 표', entryGrid(D)],
+      ['2. 연대 대조 (즉위 순서)', entryCompare(D)],
+      ['3. 연대 막대표', entryBars(D)],
+      ['4. 통일왕국', entryUnified(D)],
+      ['5. 북이스라엘 (왕조별)', entrySide(D, 'N')],
+      ['6. 남유다', entrySide(D, 'S')],
+      ['7. 선지자', entryProphets(D)],
+      ['8. 선·악 왕 구분', entryQuality(D)],
+      ['9. 성경 근거 구절', entryRefs(D)]
+    ];
+    return E.map(([title, content]) => ({ title, content }));
+  }
+
+  /* ---------- SQLite 파일 작성기 (최소 구현) ---------- */
+  const PS = 4096, U8 = s => new TextEncoder().encode(s);
+  function varint(n) {
+    if (n < 128) return [n];
+    const g = []; let x = n;
+    while (x > 0) { g.unshift(x % 128); x = Math.floor(x / 128); }
+    return g.map((v, i) => i < g.length - 1 ? v | 0x80 : v);
+  }
+  function intBytes(v, n) { const o = []; let x = BigInt(v); if (x < 0n) x += 1n << BigInt(8 * n); for (let i = n - 1; i >= 0; i--) o.push(Number((x >> BigInt(8 * i)) & 255n)); return o; }
+  function record(vals) {
+    const st = [], body = [];
+    vals.forEach(v => {
+      if (v === null || v === undefined) st.push(0);
+      else if (typeof v === 'number') {
+        if (v === 0) st.push(8); else if (v === 1) st.push(9);
+        else if (v >= -128 && v < 128) { st.push(1); body.push(...intBytes(v, 1)); }
+        else if (v >= -32768 && v < 32768) { st.push(2); body.push(...intBytes(v, 2)); }
+        else if (v >= -2147483648 && v < 2147483648) { st.push(4); body.push(...intBytes(v, 4)); }
+        else { st.push(6); body.push(...intBytes(v, 8)); }
+      } else { const b = U8(String(v)); st.push(13 + 2 * b.length); b.forEach(x => body.push(x)); }
+    });
+    const sb = []; st.forEach(s => sb.push(...varint(s)));
+    const hs = varint(sb.length + 1); if (hs.length !== 1) throw new Error('header too long');
+    const out = new Uint8Array(1 + sb.length + body.length);
+    out[0] = hs[0]; out.set(sb, 1); out.set(body, 1 + sb.length);
+    return out;
+  }
+  function Db() {
+    const pages = [null]; // 1-based; page 1 filled last
+    const alloc = () => { const b = new Uint8Array(PS); pages.push(b); return pages.length - 1; };
+    const w32 = (b, o, v) => { b[o] = v >>> 24 & 255; b[o + 1] = v >>> 16 & 255; b[o + 2] = v >>> 8 & 255; b[o + 3] = v & 255; };
+    const w16 = (b, o, v) => { b[o] = v >> 8 & 255; b[o + 1] = v & 255; };
+    function makeCell(rowid, rec) {
+      const P = rec.length, X = PS - 35, M = Math.floor((PS - 12) * 32 / 255) - 23;
+      const head = [...varint(P), ...varint(rowid)];
+      if (P <= X) { const c = new Uint8Array(head.length + P); c.set(head); c.set(rec, head.length); return c; }
+      let K = M + ((P - M) % (PS - 4)); const local = K <= X ? K : M;
+      const rest = rec.subarray(local); let first = 0, prev = null, prevOff = 0;
+      for (let o = 0; o < rest.length; o += PS - 4) {
+        const pg = alloc(); const b = pages[pg];
+        if (prev) w32(pages[prev], 0, pg); else first = pg;
+        b.set(rest.subarray(o, Math.min(rest.length, o + PS - 4)), 4); prev = pg;
+      }
+      const c = new Uint8Array(head.length + local + 4); c.set(head); c.set(rec.subarray(0, local), head.length); w32(c, head.length + local, first); return c;
+    }
+    function writeLeaf(pg, cells, off) {
+      const b = pages[pg]; let end = PS;
+      b[off] = 13; w16(b, off + 3, cells.length);
+      cells.forEach((c, i) => { end -= c.length; b.set(c, end); w16(b, off + 8 + 2 * i, end); });
+      w16(b, off + 5, end);
+    }
+    // rows: [{rowid, rec}] -> root page
+    function table(rows) {
+      const cells = rows.map(r => ({ rowid: r.rowid, cell: makeCell(r.rowid, r.rec) }));
+      const leaves = []; let cur = [], used = 8;
+      cells.forEach(c => {
+        if (cur.length && used + 2 + c.cell.length > PS) { leaves.push(cur); cur = []; used = 8; }
+        cur.push(c); used += 2 + c.cell.length;
+      });
+      leaves.push(cur);
+      const nums = leaves.map(l => { const pg = alloc(); writeLeaf(pg, l.map(x => x.cell), 0); return pg; });
+      if (nums.length === 1) return nums[0];
+      const root = alloc(), b = pages[root]; let end = PS;
+      b[0] = 5; w16(b, 3, nums.length - 1); w32(b, 8, nums[nums.length - 1]);
+      for (let i = 0; i < nums.length - 1; i++) {
+        const key = leaves[i][leaves[i].length - 1].rowid, c = [0, 0, 0, 0, ...varint(key)]; w32(c, 0, nums[i]);
+        end -= c.length; b.set(c, end); w16(b, 12 + 2 * i, end);
+      }
+      if (12 + 2 * nums.length > end) throw new Error('too many pages');
+      w16(b, 5, end); return root;
+    }
+    function finish(masterRows) {
+      pages[0] = null;
+      const p1 = new Uint8Array(PS); pages[1] = p1;
+      // page 1 은 먼저 자리만 잡혀 있어야 하므로 alloc 순서와 맞춘다 (아래 build에서 처리)
+    }
+    return { pages, alloc, table, makeCell, writeLeaf, w32, w16 };
+  }
+  const DDL = {
+    details: 'CREATE TABLE details (name TEXT, title TEXT, author TEXT, description TEXT, abbreviation TEXT, comments TEXT, version TEXT, versiondate TEXT, publishdate TEXT, language TEXT, readonly INTEGER, customcss TEXT)',
+    journal: 'CREATE TABLE journal (id INTEGER PRIMARY KEY, title TEXT, date TEXT, tags TEXT, content TEXT, relativeorder INTEGER, hidden INTEGER)',
+    data: 'CREATE TABLE data (id INTEGER PRIMARY KEY, name TEXT, type TEXT, content BLOB)'
+  };
+  function buildMybible(entries, det) {
+    const db = Db(); const p1 = db.alloc(); // page 1 reserved
+    const dRoot = db.table([{ rowid: 1, rec: record([det.name, det.title, det.author || '', det.description, det.abbreviation, det.comments, det.version, det.versiondate, det.publishdate || '', det.language, det.readonly ? 1 : 0, det.customcss || '']) }]);
+    const jRoot = db.table(entries.map((e, i) => ({ rowid: i + 1, rec: record([null, e.title, e.date || '', e.tags || '', e.content, i + 1, 0]) })));
+    const xRoot = db.table([]);
+    const master = [['details', dRoot], ['journal', jRoot], ['data', xRoot]].map(([n, r], i) => ({ rowid: i + 1, rec: record(['table', n, n, r, DDL[n]]) }));
+    const cells = master.map(m => db.makeCell(m.rowid, m.rec));
+    db.writeLeaf(1, cells, 100);
+    const b = db.pages[1]; b[100] = 13; // writeLeaf sets header at offset 100
+    const hdr = U8('SQLite format 3\0'); b.set(hdr, 0);
+    db.w16(b, 16, PS); b[18] = 1; b[19] = 1; b[20] = 0; b[21] = 64; b[22] = 32; b[23] = 32;
+    db.w32(b, 24, 1); db.w32(b, 28, db.pages.length - 1); db.w32(b, 40, 1); db.w32(b, 44, 4); db.w32(b, 56, 1); db.w32(b, 92, 1); db.w32(b, 96, 3037000);
+    const out = new Uint8Array((db.pages.length - 1) * PS);
+    for (let i = 1; i < db.pages.length; i++) out.set(db.pages[i], (i - 1) * PS);
+    return out;
+  }
+  function details(D, o) {
+    o = o || {};
+    return {
+      name: o.name || '왕조목록', title: o.title || '왕조 목록 (통일·분열 왕국 연대)', abbreviation: o.abbr || '왕조목록',
+      description: '통일왕국과 분열왕국(북이스라엘·남유다)의 왕과 선지자, 재위 연도(BC) 정리',
+      comments: '원본 문서 "왕조 목록"을 바탕으로 제작. 선지자 활동 시기는 표 위치에서 환산한 추정치.',
+      version: '1.0', versiondate: o.date || '2026-11-17', language: 'ko', readonly: o.readonly == null ? 1 : o.readonly
+    };
+  }
+
+  const API = { setPalette, QBASE, fgOf, Q, QORDER, qKo, esc, parseYears, kingLabel, flagText, byId, prophetSpan, yearAtRow, reigningAt, refsOf, link, phaseAt, SIDE, FLAG_KO, buildEntries, buildMybible, details, varint, record };
+  if (typeof module !== 'undefined') module.exports = API; else root.KC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+const BASE={"title": "왕조 목록", "intro": {"unified": "사무엘을 통해 기름 부어진 이스라엘 초대 왕 사울은 하나님에 대한 불순종으로 인해 폐위되고, 하나님의 마음에 합한 사람이라는 평을 받는 다윗이 이스라엘 왕으로 등극하여 다윗 왕조가 시작 된다. 이스라엘은 다윗의 아들 솔로몬 때에 하나님의 성전을 완공하고 왕국 최고의 전성기를 누렸으나 솔로몬이 죽던 해에 남쪽 유다왕국과 북쪽 이스라엘왕국으로 나뉘어진다.", "north": "북왕국은 초대왕 여로보암 때 부터 단과 벧엘에 정치적인 목적의 송아지 우상을 세운다. 세계사 적으로는 다윗 보다 더 뛰어난 왕인 오므리로 인하여 부흥 하였으나 오므리의 그러한 외교 정책으로 인하여 바알 숭배가 국가적 종교로 들어오게 된다. 예후로 인해서 회복할 수 있는 기회가 있었으나 여전히 여로보암의 길과 바알 숭배에서 벗어나진 못했다. 19명의 왕이 제위 하는 동안 9개의 왕조가 들어설 정도로 불안한 모습이었다. 호세아를 마지막 왕으로 722년 앗수르의 살만에셀(혹은 사르곤)에 의해 멸망당하게 된다.", "south": "남왕국은 왕국의 분열 이후 20명의 왕이 재위하는 동안 다윗 왕조가 바뀌지 않고 유지 된다.(아달랴 제외) 북왕국과의 혼인으로 아달랴를 통해 바알 숭배가 들어오게 된다. 8명의 긍정적인 평가를 받은 왕들이 있었으나 남왕국도 므낫세 때에 가서는 하나님이 멸망시키기로 결정하실 지경으로 타락하게 된다. 그러나 하나님은 이러한 남왕국의 멸망을 결정하신 후에도 계속해서 회복을 준비하신다. 586년 바벨론 느부갓네살에 의해 성전이 파괴되어 멸망 당하게 된다.", "title": "왕 조 목 록"}, "kings": [{"id": "U1", "side": "U", "name": "사울", "alias": "", "years": "1051~1011", "start": 1051, "end": 1011, "flag": "", "revolt": 0, "rows": [1, 1], "dynasty": 0, "order": 0, "q": "e1", "qcell": "#ffe5e5"}, {"id": "U2", "side": "U", "name": "다윗", "alias": "", "years": "1011~971", "start": 1011, "end": 971, "flag": "", "revolt": 0, "rows": [2, 2], "dynasty": 0, "order": 1, "q": "g3", "qcell": "#19ff19"}, {"id": "U3", "side": "U", "name": "솔로몬", "alias": "", "years": "970~931", "start": 970, "end": 931, "flag": "", "revolt": 0, "rows": [3, 4], "dynasty": 0, "order": 2, "q": "g1", "qcell": "#d8ffd8"}, {"id": "N01", "side": "N", "name": "여로보암", "alias": "", "years": "931~910", "start": 931, "end": 910, "flag": "", "revolt": 0, "rows": [6, 7], "dynasty": 1, "order": 3, "q": "e2", "qcell": "#ffcbcb"}, {"id": "N02", "side": "N", "name": "나답", "alias": "", "years": "910~909", "start": 910, "end": 909, "flag": "killed", "revolt": 0, "rows": [8, 9], "dynasty": 1, "order": 4, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N03", "side": "N", "name": "바아사", "alias": "", "years": "909~886", "start": 909, "end": 886, "flag": "", "revolt": 1, "rows": [10, 10], "dynasty": 2, "order": 5, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N04", "side": "N", "name": "엘라", "alias": "", "years": "886~885", "start": 886, "end": 885, "flag": "killed", "revolt": 0, "rows": [11, 11], "dynasty": 2, "order": 6, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N05", "side": "N", "name": "시므리", "alias": "", "years": "885(7일)", "start": 885, "end": 885, "flag": "suicide", "revolt": 1, "rows": [12, 12], "dynasty": 3, "order": 7, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N06", "side": "N", "name": "오므리", "alias": "", "years": "885~874", "start": 885, "end": 874, "flag": "", "revolt": 1, "rows": [13, 13], "dynasty": 4, "order": 8, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N07", "side": "N", "name": "아합", "alias": "", "years": "874~853", "start": 874, "end": 853, "flag": "", "revolt": 0, "rows": [14, 14], "dynasty": 4, "order": 9, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N08", "side": "N", "name": "아하시야", "alias": "", "years": "853~852", "start": 853, "end": 852, "flag": "", "revolt": 0, "rows": [15, 15], "dynasty": 4, "order": 10, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N09", "side": "N", "name": "여호람", "alias": "요람", "years": "852~841", "start": 852, "end": 841, "flag": "killed", "revolt": 0, "rows": [16, 19], "dynasty": 4, "order": 11, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N10", "side": "N", "name": "예후", "alias": "", "years": "841~813", "start": 841, "end": 813, "flag": "", "revolt": 1, "rows": [20, 21], "dynasty": 5, "order": 12, "q": "m", "qcell": "#ffefe5"}, {"id": "N11", "side": "N", "name": "여호아하스", "alias": "요아하스", "years": "812~796", "start": 812, "end": 796, "flag": "", "revolt": 0, "rows": [22, 22], "dynasty": 5, "order": 13, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N12", "side": "N", "name": "요아스", "alias": "여호아스", "years": "798~783", "start": 798, "end": 783, "flag": "", "revolt": 0, "rows": [23, 24], "dynasty": 5, "order": 14, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N13", "side": "N", "name": "여로보암2세", "alias": "", "years": "793~753", "start": 793, "end": 753, "flag": "", "revolt": 0, "rows": [25, 26], "dynasty": 5, "order": 15, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N14", "side": "N", "name": "스가랴", "alias": "", "years": "753(6달)", "start": 753, "end": 753, "flag": "killed", "revolt": 0, "rows": [27, 28], "dynasty": 5, "order": 16, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N15", "side": "N", "name": "살룸", "alias": "", "years": "752(1달)", "start": 752, "end": 752, "flag": "killed", "revolt": 1, "rows": [29, 30], "dynasty": 6, "order": 17, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N16", "side": "N", "name": "므나헴", "alias": "", "years": "752~742", "start": 752, "end": 742, "flag": "", "revolt": 1, "rows": [31, 32], "dynasty": 7, "order": 18, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N17", "side": "N", "name": "브가히야", "alias": "", "years": "742~740", "start": 742, "end": 740, "flag": "killed", "revolt": 0, "rows": [33, 33], "dynasty": 7, "order": 19, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N18", "side": "N", "name": "베가", "alias": "", "years": "752~732", "start": 752, "end": 732, "flag": "killed", "revolt": 1, "rows": [34, 36], "dynasty": 8, "order": 20, "q": "e1", "qcell": "#ffe5e5"}, {"id": "N19", "side": "N", "name": "호세아", "alias": "", "years": "731~722", "start": 731, "end": 722, "flag": "", "revolt": 1, "rows": [37, 38], "dynasty": 9, "order": 21, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S01", "side": "S", "name": "르호보암", "alias": "", "years": "931~914", "start": 931, "end": 914, "flag": "", "revolt": 0, "rows": [6, 6], "dynasty": 0, "order": 22, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S02", "side": "S", "name": "아비야", "alias": "아비얌", "years": "914~911", "start": 914, "end": 911, "flag": "", "revolt": 0, "rows": [7, 7], "dynasty": 0, "order": 23, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S03", "side": "S", "name": "아사", "alias": "", "years": "911~870", "start": 911, "end": 870, "flag": "", "revolt": 0, "rows": [8, 13], "dynasty": 0, "order": 24, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S04", "side": "S", "name": "여호사밧", "alias": "", "years": "870~846", "start": 870, "end": 846, "flag": "", "revolt": 0, "rows": [14, 17], "dynasty": 0, "order": 25, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S05", "side": "S", "name": "여호람", "alias": "요람", "years": "853~841", "start": 853, "end": 841, "flag": "", "revolt": 0, "rows": [18, 18], "dynasty": 0, "order": 26, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S06", "side": "S", "name": "아하시야", "alias": "", "years": "841", "start": 841, "end": 841, "flag": "killed", "revolt": 0, "rows": [19, 19], "dynasty": 0, "order": 27, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S07", "side": "S", "name": "아달랴", "alias": "", "years": "841~835", "start": 841, "end": 835, "flag": "killed", "revolt": 0, "rows": [20, 20], "dynasty": 0, "order": 28, "q": "e2", "qcell": "#ffcbcb"}, {"id": "S08", "side": "S", "name": "요아스", "alias": "여호아", "years": "834~795", "start": 834, "end": 795, "flag": "killed", "revolt": 0, "rows": [21, 23], "dynasty": 0, "order": 29, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S09", "side": "S", "name": "아마샤", "alias": "", "years": "797~767", "start": 797, "end": 767, "flag": "killed", "revolt": 0, "rows": [24, 25], "dynasty": 0, "order": 30, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S10", "side": "S", "name": "웃시야", "alias": "아사랴", "years": "791~739", "start": 791, "end": 739, "flag": "", "revolt": 0, "rows": [26, 32], "dynasty": 0, "order": 31, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S11", "side": "S", "name": "요담", "alias": "", "years": "751~736", "start": 751, "end": 736, "flag": "", "revolt": 0, "rows": [33, 34], "dynasty": 0, "order": 32, "q": "g1", "qcell": "#d8ffd8"}, {"id": "S12", "side": "S", "name": "아하스", "alias": "", "years": "743~715", "start": 743, "end": 715, "flag": "", "revolt": 0, "rows": [35, 37], "dynasty": 0, "order": 33, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S13", "side": "S", "name": "히스기야", "alias": "", "years": "728~699", "start": 728, "end": 699, "flag": "", "revolt": 0, "rows": [38, 40], "dynasty": 0, "order": 34, "q": "g2", "qcell": "#b2ffb2"}, {"id": "S14", "side": "S", "name": "므낫세", "alias": "", "years": "698~643", "start": 698, "end": 643, "flag": "", "revolt": 0, "rows": [41, 43], "dynasty": 0, "order": 35, "q": "e2", "qcell": "#ffcbcb"}, {"id": "S15", "side": "S", "name": "아몬", "alias": "", "years": "642~640", "start": 642, "end": 640, "flag": "killed", "revolt": 0, "rows": [44, 44], "dynasty": 0, "order": 36, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S16", "side": "S", "name": "요시야", "alias": "", "years": "640~609", "start": 640, "end": 609, "flag": "killed", "revolt": 0, "rows": [45, 46], "dynasty": 0, "order": 37, "q": "g2", "qcell": "#b2ffb2"}, {"id": "S17", "side": "S", "name": "여호아하스", "alias": "요아하스/살룸", "years": "609(3달)", "start": 609, "end": 609, "flag": "", "revolt": 0, "rows": [47, 48], "dynasty": 0, "order": 38, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S18", "side": "S", "name": "여호야김", "alias": "엘리야김", "years": "609~598", "start": 609, "end": 598, "flag": "", "revolt": 0, "rows": [49, 50], "dynasty": 0, "order": 39, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S19", "side": "S", "name": "여호야긴", "alias": "여고냐, 고니야", "years": "597(3달)", "start": 597, "end": 597, "flag": "", "revolt": 0, "rows": [51, 51], "dynasty": 0, "order": 40, "q": "e1", "qcell": "#ffe5e5"}, {"id": "S20", "side": "S", "name": "시드기야", "alias": "맛다니야", "years": "597~586", "start": 597, "end": 586, "flag": "", "revolt": 0, "rows": [52, 52], "dynasty": 0, "order": 41, "q": "e1", "qcell": "#ffe5e5"}], "prophets": [{"id": "P01", "name": "사무엘", "side": "U", "rows": [1, 1], "kings": ["U1"]}, {"id": "P02", "name": "갓", "side": "U", "rows": [2, 3], "kings": ["U2", "U3"]}, {"id": "P03", "name": "나단", "side": "U", "rows": [2, 3], "kings": ["U2", "U3"]}, {"id": "P04", "name": "아히야", "side": "U", "rows": [4, 4], "kings": ["U3"]}, {"id": "P05", "name": "아히야", "side": "N", "rows": [6, 8], "kings": ["N01", "N02"]}, {"id": "P06", "name": "예후", "side": "N", "rows": [9, 11], "kings": ["N02", "N03", "N04"]}, {"id": "P07", "name": "엘리야", "side": "N", "rows": [14, 17], "kings": ["N07", "N08", "N09"]}, {"id": "P08", "name": "미가야", "side": "N", "rows": [14, 17], "kings": ["N07", "N08", "N09"]}, {"id": "P09", "name": "엘리사", "side": "N", "rows": [18, 25], "kings": ["N09", "N10", "N11", "N12", "N13"]}, {"id": "P10", "name": "요나", "side": "N", "rows": [26, 27], "kings": ["N13", "N14"], "bold": true, "vert": true}, {"id": "P11", "name": "아모스", "side": "N", "rows": [26, 29], "kings": ["N13", "N14", "N15"], "bold": true, "vert": true}, {"id": "P12", "name": "호세아", "side": "N", "rows": [26, 38], "kings": ["N13", "N14", "N15", "N16", "N17", "N18", "N19"], "bold": true, "vert": true}, {"id": "P13", "name": "오뎃", "side": "N", "rows": [36, 36], "kings": ["N18"]}, {"id": "P14", "name": "잇도", "side": "S", "rows": [6, 7], "kings": ["S01", "S02"]}, {"id": "P15", "name": "스마야", "side": "S", "rows": [6, 7], "kings": ["S01", "S02"]}, {"id": "P16", "name": "아사랴(오뎃)", "side": "S", "rows": [8, 13], "kings": ["S03"]}, {"id": "P17", "name": "하나니", "side": "S", "rows": [8, 13], "kings": ["S03"]}, {"id": "P18", "name": "예후", "side": "S", "rows": [14, 16], "kings": ["S04"]}, {"id": "P19", "name": "야하시엘", "side": "S", "rows": [14, 16], "kings": ["S04"]}, {"id": "P20", "name": "엘리에셀", "side": "S", "rows": [14, 16], "kings": ["S04"]}, {"id": "P21", "name": "오바댜", "side": "S", "rows": [17, 19], "kings": ["S04", "S05", "S06"], "bold": true}, {"id": "P22", "name": "요엘", "side": "S", "rows": [21, 22], "kings": ["S08"], "bold": true}, {"id": "P23", "name": "이사야", "side": "S", "rows": [32, 41], "kings": ["S10", "S11", "S12", "S13", "S14"], "bold": true, "vert": true}, {"id": "P24", "name": "미가", "side": "S", "rows": [33, 39], "kings": ["S11", "S12", "S13"], "bold": true}, {"id": "P25", "name": "나훔", "side": "S", "rows": [43, 45], "kings": ["S14", "S15", "S16"], "bold": true}, {"id": "P26", "name": "스바냐", "side": "S", "rows": [43, 45], "kings": ["S14", "S15", "S16"], "bold": true}, {"id": "P27", "name": "훌다", "side": "S", "rows": [43, 45], "kings": ["S14", "S15", "S16"]}, {"id": "P28", "name": "예레미야", "side": "S", "rows": [45, 52], "kings": ["S16", "S17", "S18", "S19", "S20"], "bold": true, "vert": true}, {"id": "P29", "name": "하박국", "side": "S", "rows": [46, 49], "kings": ["S16", "S17", "S18"], "bold": true}, {"id": "P30", "name": "다니엘", "side": "S", "rows": [50, 52], "kings": ["S18", "S19", "S20"], "bold": true, "vert": true}, {"id": "P31", "name": "에스겔", "side": "S", "rows": [51, 52], "kings": ["S19", "S20"], "bold": true, "vert": true}], "phases": [{"name": "통일왕국", "start": 1051, "end": 931, "rows": [1, 4], "note": ""}, {"name": "전쟁", "start": 931, "end": 874, "rows": [6, 13], "note": "표의 행 경계 기준(북 오므리 즉위 874, 남 아사 말년 870 무렵)"}, {"name": "화해", "start": 874, "end": 841, "rows": [14, 19], "note": "아합 즉위(874)부터 아하시야·여호람 사망(841)까지"}, {"name": "단절", "start": 841, "end": 722, "rows": [20, 38], "note": "북이스라엘 멸망(722)까지"}, {"name": "유다왕국", "start": 722, "end": 586, "rows": [39, 52], "note": "북이스라엘 멸망 이후 남유다 단독"}], "refs": [{"i": 0, "king": "N01", "bk": "왕상", "book": 11, "ch": 14, "v": 20, "text": "여로보암이 왕이된 지 이십 이 년이라 그가 그의조상들과 함께 자매 그의아들 나답이 대신하여 왕이되니라"}, {"i": 1, "king": "S01", "bk": "왕상", "book": 11, "ch": 14, "v": 21, "text": "솔로몬의 아들 르호보암은 유다 왕이되었으니 르호보암이 왕위에오를때에 나이가 사십 일 세라 여호와께서 자기이름을 두시려고 이스라엘 모든 지파 가운데에서 택하신 성읍 예루살렘에서 십 칠 년동안 다스리니라 그어머니의 이름은 나아마요 암몬사람이더라"}, {"i": 2, "king": "S02", "bk": "왕상", "book": 11, "ch": 15, "v": 1, "text": "느밧 의아들 여로보암 왕 열 여덟 해에 아비얌이 유다 왕이되고"}, {"i": 3, "king": "S02", "bk": "왕상", "book": 11, "ch": 15, "v": 2, "text": "예루살렘에서 삼 년동안 다스리니라 그의어머니 의이름은 마아가요 아비살롬 의딸이더라"}, {"i": 4, "king": "N02", "bk": "왕상", "book": 11, "ch": 15, "v": 25, "text": "유다의 아사 왕 둘째 해에 여로보암 의아들 나답이 이스라엘 왕이되어 이년동안 이스라엘 을 다스리니라"}, {"i": 5, "king": "S03", "bk": "왕상", "book": 11, "ch": 15, "v": 9, "text": "이스라엘의 여로보암 왕 제이십 년에 아사가 유다 왕이 되어"}, {"i": 6, "king": "S03", "bk": "왕상", "book": 11, "ch": 15, "v": 10, "text": "예루살렘에서 사십 일 년동안 다스리니라 그의어머니 의이름은 마아가라 아비살롬 의딸이더라"}, {"i": 7, "king": "N03", "bk": "왕상", "book": 11, "ch": 15, "v": 33, "text": "유다의 아사 왕 셋째 해에 아히야 의아들 바아사가 디르사에서 모든 이스라엘의 왕이되어 이십 사 년동안 다스리니라"}, {"i": 8, "king": "N04", "bk": "왕상", "book": 11, "ch": 16, "v": 8, "text": "유다의 아사 왕 제이십 육 년에 바아사 의아들 엘라가 디르사에서 이스라엘 왕이되어 이년동안 그왕위에있으니라"}, {"i": 9, "king": "N05", "bk": "왕상", "book": 11, "ch": 16, "v": 15, "text": "유다의 아사 왕 제이십 칠 년에 시므리가 디르사에서 칠 일동안 왕이되니라 그때에백성들이 블레셋사람에게속한 깁브돈을 향하여 진을치고있더니"}, {"i": 10, "king": "N06", "bk": "왕상", "book": 11, "ch": 16, "v": 23, "text": "유다의 아사 왕 제삼십 일 년에 오므리가 이스라엘의 왕이되어 십 이 년동안 왕위에있으며 디르사에서 육 년동안 다스리니라"}, {"i": 11, "king": "N06", "note": "(유다왕 아사 27년부터 31년 까지의 4년 동안은 기낫의 아들 디브니와 내전 중이었을 것으로 보인다)"}, {"i": 12, "king": "N06", "bk": "왕상", "book": 11, "ch": 16, "v": 21, "text": "그때에 이스라엘 백성이 둘로 나뉘어 그 절반은 기낫 의아들 디브니를 따 라 그를왕으로삼으려하고 그절반은 오므리를 따랐더니"}, {"i": 13, "king": "N06", "bk": "왕상", "book": 11, "ch": 16, "v": 22, "text": "오므리를 따른 백성이 기낫 의아들 디브니를 따른 백성을 이긴지라 디브니가 죽으매 오므리가 왕이되니라"}, {"i": 14, "king": "N07", "bk": "왕상", "book": 11, "ch": 16, "v": 29, "text": "유다의 아사 왕 제삼십 팔 년에 오므리 의아들 아합이 이스라엘의 왕이되니라 오므리 의아들 아합이 사마리아에서 이십 이 년동안 이스라엘을 다스리니라"}, {"i": 15, "king": "S04", "bk": "왕상", "book": 11, "ch": 22, "v": 41, "text": "이스라엘의 왕 아합 제사 년에 아사 의아들 여호사밧이 유다의 왕이되니"}, {"i": 16, "king": "S04", "bk": "왕상", "book": 11, "ch": 22, "v": 42, "text": "여호사밧이 왕이될때에 나이가 삼십 오 세라 예루살렘에서 이십 오 년동안 다스리니라 그의어머니 의이름은 아수바라 실히 의딸이더라"}, {"i": 17, "king": "N08", "bk": "왕상", "book": 11, "ch": 22, "v": 51, "text": "유다의 여호사밧 왕 제십 칠 년에 아합 의아들 아하시야가 사마리아에서 이스라엘의 왕이되어 이년동안 이스라엘 을 다스리니라"}, {"i": 18, "king": "N09", "bk": "왕하", "book": 12, "ch": 1, "v": 17, "text": "왕이 엘리야가 전한 여호와 의말씀대로 죽고 그가 아들이 없으 므로 여호람이 그를대신하여 왕이되니 유다 왕 여호사밧 의아들 여호람의 둘째 해였더라"}, {"i": 19, "king": "N09", "bk": "왕하", "book": 12, "ch": 3, "v": 1, "text": "유다의 여호사밧 왕 열 여덟째 해에 아합의 아들 여호람이 사마리아에서 이스라엘을 열 두 해동안 다스리니라"}, {"i": 20, "king": "S05", "bk": "왕하", "book": 12, "ch": 8, "v": 16, "text": "이스라엘의 왕 아합 의아들 요람 제오 년에 여호사밧이 유다의 왕이었을때에 여호사밧의 아들 여호람이 왕이되니라"}, {"i": 21, "king": "S05", "bk": "왕하", "book": 12, "ch": 8, "v": 17, "text": "여호람이 왕이 될때에 나이가삼십 이 세라 예루살렘에서 팔 년동안 통치하니라"}, {"i": 22, "king": "S05", "note": "북이스라엘 요람 5년은 848년이다. 아직 여호사밧이 살아있는 중이다. 그 전부터 섭정 중이긴 했으나 848년에 정식으로 왕이되어 841년 까지 8년을 통치한 것으로 보인다."}, {"i": 23, "king": "S05", "note": "정리하면 섭정은 853년부터 시작 했고, 왕위를 물려 받은 것은 848년, 아버지가 죽고 혼자 다스리기 시작한 것은 846년 이다."}, {"i": 24, "king": "S06", "bk": "왕하", "book": 12, "ch": 8, "v": 25, "text": "이스라엘의 왕 아합의 아들 요람 제십 이 년에 유다 왕 여호람의 아들 아하시야가 왕이되니"}, {"i": 25, "king": "S06", "bk": "왕하", "book": 12, "ch": 8, "v": 26, "text": "아하시야가 왕이될때에 나이가 이십 이 세라 예루살렘에서 일 년을 통치하니라 그의어머니 의이름은 아달랴라 이스라엘 왕 오므리 의손녀이더라"}, {"i": 26, "king": "N10", "bk": "왕하", "book": 12, "ch": 10, "v": 36, "text": "예후가 사마리아에서 이스라엘 을 다스린 햇수는 스물 여덟 해이더라"}, {"i": 27, "king": "S07", "bk": "왕하", "book": 12, "ch": 11, "v": 3, "text": "요아스가 그와함께 여호와의 성전에 육 년을 숨어있는 동안에 아달랴가 나라 를 다스렸더라"}, {"i": 28, "king": "S08", "bk": "왕하", "book": 12, "ch": 12, "v": 1, "text": "예후의 제칠 년에 요아스가 왕이되어 예루살렘에서 사십 년간 통치하니라 그의어머니 의이름은 시비아라 브엘세바사람이더라"}, {"i": 29, "king": "N11", "bk": "왕하", "book": 12, "ch": 13, "v": 1, "text": "유다의 왕 아하시야 의아들 요아스의 제이십 삼 년에 예후 의아들 여호아하스가 사마리아에서 이스라엘 왕이되어 십 칠 년간을 다스리며"}, {"i": 30, "king": "N12", "bk": "왕하", "book": 12, "ch": 13, "v": 10, "text": "유다의 왕 요아스의 제삼십 칠 년에 여호아하스 의아들 요아스가 사마리아에서 이스라엘 왕이되어 십 육 년간 다스리며"}, {"i": 31, "king": "S09", "bk": "왕하", "book": 12, "ch": 14, "v": 1, "text": "이스라엘의 왕 여호아하스 의아들 요아스 제이 년에 유다의 왕 요아스 의아들 아마샤가 왕이되니"}, {"i": 32, "king": "S09", "bk": "왕하", "book": 12, "ch": 14, "v": 2, "text": "그가왕이된때에 나이 이십 오 세라 예루살렘에서 이십 구 년간 다스리니라 그의어머니 의이름은 여호앗단이요 예루살렘 사람이더라"}, {"i": 33, "king": "N13", "bk": "왕하", "book": 12, "ch": 14, "v": 23, "text": "유다의 왕 요아스 의아들 아마샤 제십 오 년에 이스라엘의 왕 요아스 의아들 여로보암이 사마리아에서 왕이되어 사십 일 년간 다스렸으며"}, {"i": 34, "king": "S10", "bk": "왕하", "book": 12, "ch": 15, "v": 1, "text": "이스라엘 왕 여로보암 제이십 칠 년에 유다 왕 아마샤의 아들 아사랴가 왕이되니"}, {"i": 35, "king": "S10", "bk": "왕하", "book": 12, "ch": 15, "v": 2, "text": "그가왕이될때에 나이가 십 육 세라 예루살렘에서 오십 이 년간 다스리니라 그의어머니 의이름은 여골리야라 예루살렘사람이더라"}, {"i": 36, "king": "N14", "bk": "왕하", "book": 12, "ch": 15, "v": 8, "text": "유다의 왕 아사랴의 제삼십 팔 년에 여로보암 의아들 스가랴가 사마리아에서 여섯 달동안 이스라엘을 다스리며"}, {"i": 37, "king": "N15", "bk": "왕하", "book": 12, "ch": 15, "v": 13, "text": "유다 왕 웃시야 제삼십 구 년에 야베스 의아들 살룸이 사마리아에서 왕이되어 한 달동안 다스리니라"}, {"i": 38, "king": "N16", "bk": "왕하", "book": 12, "ch": 15, "v": 17, "text": "유다 왕 아사랴 제삼십 구 년에 가디 의아들 므나헴이 이스라엘 왕이되어 사마리아에서 십 년간 다스리며"}, {"i": 39, "king": "N17", "bk": "왕하", "book": 12, "ch": 15, "v": 23, "text": "유다 왕 아사랴 제오십 년에 므나헴 의아들 브가히야가 사마리아에서 이스라엘 왕이되어 이년간 다스리며"}, {"i": 40, "king": "S11", "bk": "왕하", "book": 12, "ch": 15, "v": 32, "text": "이스라엘의 왕 르말랴 의아들 베가 제이 년에 유다 왕 웃시야 의아들 요담이 왕이되니"}, {"i": 41, "king": "S11", "bk": "왕하", "book": 12, "ch": 15, "v": 33, "text": "나이가 이십 오 세라 예루살렘에서 십 육 년간 다스리니라 그의어머니 의이름은 여루사라 사독 의딸이더라"}, {"i": 42, "king": "N18", "bk": "왕하", "book": 12, "ch": 15, "v": 27, "text": "유다의 왕 아사랴 제오십 이 년에 르말랴 의아들 베가가 이스라엘 왕이되어 사마리아에서 이십 년간 다스리며"}, {"i": 43, "king": "N18", "note": "유다왕 아사랴(웃시야) 52년은 739년 혹은 740년이다. 베가가 브가히야를 완전히 제거하고 단독 통치를 시작한 해가 739년 혹은 740년 이다. 이십년간 다스렸다는 것은 살룸이 죽던 해부터 북이스라엘이 계속되는 내전의 기간을 말하는 것으로 보인다."}, {"i": 44, "king": "S12", "bk": "왕하", "book": 12, "ch": 16, "v": 1, "text": "르말랴 의아들 베가 제십 칠 년에 유다의 왕 요담 의아들 아하스가 왕이되니"}, {"i": 45, "king": "S12", "bk": "왕하", "book": 12, "ch": 16, "v": 2, "text": "아하스가 왕이될때에 나이가 이십 세라 예루살렘에서 십 육 년간 다스렸으나 그의조상 다윗과같지아니하여 그의하나님 여호와께서 보시기에 정직히 행하지 아니하고"}, {"i": 46, "king": "N19", "bk": "왕하", "book": 12, "ch": 17, "v": 1, "text": "유다의 왕 아하스 제십 이 년에 엘라의 아들 호세아가 사마리아에서 이스라엘 왕이되어 구 년간 다스리며"}, {"i": 47, "king": "S13", "bk": "왕하", "book": 12, "ch": 18, "v": 1, "text": "이스라엘의 왕 엘라 의아들 호세아 제삼 년에 유다 왕 아하스 의아들 히스기야가 왕이되니"}, {"i": 48, "king": "S13", "bk": "왕하", "book": 12, "ch": 18, "v": 2, "text": "그가왕이될때에 나이가 이십 오 세라 예루살렘에서 이십 구 년간 다스리니라 그의어머니 의이름은 아비요 스가리야의 딸이더라"}, {"i": 49, "king": "S14", "bk": "왕하", "book": 12, "ch": 21, "v": 1, "text": "므낫세가 왕이될때에 나이가 십 이 세라 예루살렘에서 오십 오 년간 다스리니라 그의어머니 의이름은 헵시바 더라"}, {"i": 50, "king": "S15", "bk": "왕하", "book": 12, "ch": 21, "v": 19, "text": "아몬이 왕이될때에 나이가 이십 이 세라 예루살렘에서 이 년간 다스리니라 그의어머니 의이름은 므술레멧이라 욧바 하루스 의딸이더라"}, {"i": 51, "king": "S16", "bk": "왕하", "book": 12, "ch": 22, "v": 1, "text": "요시야가 왕위에오를때에 나이가 팔 세라 예루살렘에서 삼십 일 년간 다스리니라 그의어머니의 이름은 여디다요 보스갓 아다야 의딸이더라"}, {"i": 52, "king": "S17", "bk": "왕하", "book": 12, "ch": 23, "v": 31, "text": "여호아하스가 왕이될때에 나이가 이십 삼 세라 예루살렘에서 석 달간 다스리니라 그의어머니 의이름은 하무달이라 립나 예레미야 의딸이더라"}, {"i": 53, "king": "S18", "bk": "왕하", "book": 12, "ch": 23, "v": 36, "text": "여호야김이 왕이될때에 나이가 이십 오 세라 예루살렘에서 십 일 년간 다스리니라 그의어머니 의이름은 스비다라 루마 브다야 의딸이더라"}, {"i": 54, "king": "S19", "bk": "왕하", "book": 12, "ch": 24, "v": 8, "text": "여호야긴이 왕이될때에 나이가 십 팔 세라 예루살렘에서 석 달간 다스리니라 그의어머니 의이름은 느후스다요 예루살렘 엘라단 의딸이더라"}, {"i": 55, "king": "S20", "bk": "왕하", "book": 12, "ch": 24, "v": 18, "text": "시드기야가 왕이될때에 나이가 이십 일 세라 예루살렘에서 십 일 년간 다스리니라 그의어머니 의이름은 하무달이요 립나인 예레미야의 딸이더라"}], "grid": {"colw": [2347, 1315, 1315, 2431, 2152, 6873, 4214, 5710, 2718, 5710, 9672, 2572, 2418, 2419], "rowh": [1916, 2765, 2765, 1132, 1849, 1282, 2697, 1848, 924, 949, 2156, 1873, 1848, 2415, 2131, 1282, 999, 1, 1282, 1331, 2231, 949, 1282, 1065, 1065, 1015, 1634, 1484, 468, 993, 675, 675, 675, 1882, 317, 517, 1365, 958, 958, 586, 586, 574, 574, 1532, 2000, 1930, 1665, 1167, 1167, 1213, 1081, 2481, 2165, 3673], "cells": [{"r": 0, "c": 0, "cs": 2, "rs": 1, "k": "blank", "t": []}, {"r": 0, "c": 2, "cs": 12, "rs": 1, "k": "title", "t": ["왕 조 목 록"]}, {"r": 1, "c": 0, "cs": 8, "rs": 4, "k": "desc", "t": ["사무엘을 통해 기름 부어진 이스라엘 초대 왕 사울은 하나님에 대한 불순종으로 인해 폐위되고, 하나님의 마음에 합한 사람이라는 평을 받는 다윗이 이스라엘 왕으로 등극하여 다윗 왕조가 시작 된다. 이스라엘은 다윗의 아들 솔로몬 때에 하나님의 성전을 완공하고 왕국 최고의 전성기를 누렸으나 솔로몬이 죽던 해에 남쪽 유다왕국과 북쪽 이스라엘왕국으로 나뉘어진다."]}, {"r": 1, "c": 8, "cs": 1, "rs": 4, "k": "era", "t": ["통", "일", "왕", "국"]}, {"r": 1, "c": 9, "cs": 1, "rs": 1, "k": "yrU", "t": ["1051", "~1011"]}, {"r": 1, "c": 10, "cs": 1, "rs": 1, "k": "kingU", "t": ["사울"]}, {"r": 1, "c": 11, "cs": 3, "rs": 1, "k": "prS", "t": ["사무엘"]}, {"r": 2, "c": 9, "cs": 1, "rs": 1, "k": "yrU", "t": ["1011", "~971"]}, {"r": 2, "c": 10, "cs": 1, "rs": 1, "k": "kingU", "t": ["다윗"]}, {"r": 2, "c": 11, "cs": 3, "rs": 2, "k": "prS", "t": ["갓", "나단"]}, {"r": 3, "c": 9, "cs": 1, "rs": 2, "k": "yrU", "t": ["970~931"]}, {"r": 3, "c": 10, "cs": 1, "rs": 2, "k": "kingU", "t": ["솔로몬"]}, {"r": 4, "c": 11, "cs": 3, "rs": 1, "k": "prS", "t": ["아히야"]}, {"r": 5, "c": 0, "cs": 4, "rs": 1, "k": "head", "t": ["선지자"]}, {"r": 5, "c": 4, "cs": 3, "rs": 1, "k": "head", "t": ["북이스라엘"]}, {"r": 5, "c": 7, "cs": 1, "rs": 1, "k": "head", "t": ["연도"]}, {"r": 5, "c": 8, "cs": 1, "rs": 1, "k": "head", "t": []}, {"r": 5, "c": 9, "cs": 1, "rs": 1, "k": "head", "t": ["연도"]}, {"r": 5, "c": 10, "cs": 1, "rs": 1, "k": "head", "t": ["남유다"]}, {"r": 5, "c": 11, "cs": 3, "rs": 1, "k": "head", "t": ["선지자"]}, {"r": 6, "c": 0, "cs": 4, "rs": 3, "k": "prN", "t": ["아히야"]}, {"r": 6, "c": 4, "cs": 3, "rs": 2, "k": "kingN", "t": ["여로보암"]}, {"r": 6, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["931~910"]}, {"r": 6, "c": 8, "cs": 1, "rs": 8, "k": "era", "t": ["전", "쟁"]}, {"r": 6, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["931~914"]}, {"r": 6, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["르호보암"]}, {"r": 6, "c": 11, "cs": 3, "rs": 2, "k": "prS", "t": ["잇도", "스마야"]}, {"r": 7, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["914~911"]}, {"r": 7, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["아비야(아비얌)"]}, {"r": 8, "c": 4, "cs": 3, "rs": 2, "k": "kingN", "t": ["나답(killed)"]}, {"r": 8, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["910~909"]}, {"r": 8, "c": 9, "cs": 1, "rs": 6, "k": "yrS", "t": ["911~870"]}, {"r": 8, "c": 10, "cs": 1, "rs": 6, "k": "kingS", "t": ["아사"]}, {"r": 8, "c": 11, "cs": 3, "rs": 6, "k": "prS", "t": ["아사랴(오뎃)", "하나니"]}, {"r": 9, "c": 0, "cs": 4, "rs": 3, "k": "prN", "t": ["예후"]}, {"r": 10, "c": 4, "cs": 2, "rs": 1, "k": "kingN", "t": ["바아사"]}, {"r": 10, "c": 6, "cs": 1, "rs": 1, "k": "rev", "t": ["revolt"]}, {"r": 10, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["909~886"]}, {"r": 11, "c": 4, "cs": 3, "rs": 1, "k": "kingN", "t": ["엘라(killed)"]}, {"r": 11, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["886~885"]}, {"r": 12, "c": 0, "cs": 4, "rs": 2, "k": "prN", "t": []}, {"r": 12, "c": 4, "cs": 2, "rs": 1, "k": "kingN", "t": ["시므리(suicide)"]}, {"r": 12, "c": 6, "cs": 1, "rs": 1, "k": "rev", "t": ["revolt"]}, {"r": 12, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["885(7일)"]}, {"r": 13, "c": 4, "cs": 1, "rs": 7, "k": "dyn", "t": ["오므리왕조"]}, {"r": 13, "c": 5, "cs": 1, "rs": 1, "k": "kingN", "t": ["오므리"]}, {"r": 13, "c": 6, "cs": 1, "rs": 1, "k": "rev", "t": ["revolt"]}, {"r": 13, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["885~874"]}, {"r": 14, "c": 0, "cs": 4, "rs": 4, "k": "prN", "t": ["엘리야", "미가야"]}, {"r": 14, "c": 5, "cs": 2, "rs": 1, "k": "kingN", "t": ["아합"]}, {"r": 14, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["874~853"]}, {"r": 14, "c": 8, "cs": 1, "rs": 6, "k": "era", "t": ["화", "해"]}, {"r": 14, "c": 9, "cs": 1, "rs": 4, "k": "yrS", "t": ["870~846"]}, {"r": 14, "c": 10, "cs": 1, "rs": 4, "k": "kingS", "t": ["여호사밧"]}, {"r": 14, "c": 11, "cs": 3, "rs": 3, "k": "prS", "t": ["예후", "야하시엘", "엘리에셀"]}, {"r": 15, "c": 5, "cs": 2, "rs": 1, "k": "kingN", "t": ["아하시야"]}, {"r": 15, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["853~852"]}, {"r": 16, "c": 5, "cs": 2, "rs": 4, "k": "kingN", "t": ["여호람(killed)", "(요람)"]}, {"r": 16, "c": 7, "cs": 1, "rs": 4, "k": "yrN", "t": ["852~841"]}, {"r": 17, "c": 11, "cs": 3, "rs": 3, "k": "prS", "t": ["오바댜"]}, {"r": 18, "c": 0, "cs": 4, "rs": 8, "k": "prN", "t": ["엘리사"]}, {"r": 18, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["853~841"]}, {"r": 18, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["여호람(요람)"]}, {"r": 19, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["841"]}, {"r": 19, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["아하시야(killed)"]}, {"r": 20, "c": 4, "cs": 1, "rs": 9, "k": "dyn", "t": ["예후왕조"]}, {"r": 20, "c": 5, "cs": 1, "rs": 2, "k": "kingN", "t": ["예후"]}, {"r": 20, "c": 6, "cs": 1, "rs": 2, "k": "rev", "t": ["revolt"]}, {"r": 20, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["841~813"]}, {"r": 20, "c": 8, "cs": 1, "rs": 19, "k": "era", "t": ["단", "절"]}, {"r": 20, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["841~835"]}, {"r": 20, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["아달랴(killed)"]}, {"r": 20, "c": 11, "cs": 3, "rs": 1, "k": "prS", "t": []}, {"r": 21, "c": 9, "cs": 1, "rs": 3, "k": "yrS", "t": ["834~795"]}, {"r": 21, "c": 10, "cs": 1, "rs": 3, "k": "kingS", "t": ["요아스(killed)", "(여호아)"]}, {"r": 21, "c": 11, "cs": 3, "rs": 2, "k": "prS", "t": ["요엘"]}, {"r": 22, "c": 5, "cs": 2, "rs": 1, "k": "kingN", "t": ["여호아하스(요아하스)"]}, {"r": 22, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["812~796"]}, {"r": 23, "c": 5, "cs": 2, "rs": 2, "k": "kingN", "t": ["요아스(여호아스)"]}, {"r": 23, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["798~783"]}, {"r": 23, "c": 11, "cs": 3, "rs": 9, "k": "prS", "t": []}, {"r": 24, "c": 9, "cs": 1, "rs": 2, "k": "yrS", "t": ["797~767"]}, {"r": 24, "c": 10, "cs": 1, "rs": 2, "k": "kingS", "t": ["아마샤(killed)"]}, {"r": 25, "c": 5, "cs": 2, "rs": 2, "k": "kingN", "t": ["여로보암2세"]}, {"r": 25, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["793~753"]}, {"r": 26, "c": 0, "cs": 1, "rs": 2, "k": "prN", "t": ["요나"]}, {"r": 26, "c": 1, "cs": 2, "rs": 4, "k": "prN", "t": ["아모스"]}, {"r": 26, "c": 3, "cs": 1, "rs": 13, "k": "prN", "t": ["호세아"]}, {"r": 26, "c": 9, "cs": 1, "rs": 7, "k": "yrS", "t": ["791~739"]}, {"r": 26, "c": 10, "cs": 1, "rs": 7, "k": "kingS", "t": ["웃시야", "(아사랴)"]}, {"r": 27, "c": 5, "cs": 2, "rs": 2, "k": "kingN", "t": ["스가랴(killed)"]}, {"r": 27, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["753(6달)"]}, {"r": 28, "c": 0, "cs": 1, "rs": 2, "k": "prN", "t": []}, {"r": 29, "c": 4, "cs": 2, "rs": 2, "k": "kingN", "t": ["살룸(killed)"]}, {"r": 29, "c": 6, "cs": 1, "rs": 2, "k": "rev", "t": ["revolt"]}, {"r": 29, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["752(1달)"]}, {"r": 30, "c": 0, "cs": 3, "rs": 6, "k": "prN", "t": []}, {"r": 31, "c": 4, "cs": 2, "rs": 2, "k": "kingN", "t": ["므나헴"]}, {"r": 31, "c": 6, "cs": 1, "rs": 2, "k": "rev", "t": ["revolt"]}, {"r": 31, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["752~742"]}, {"r": 32, "c": 11, "cs": 1, "rs": 10, "k": "prS", "t": ["이사야"]}, {"r": 32, "c": 12, "cs": 2, "rs": 1, "k": "prS", "t": []}, {"r": 33, "c": 4, "cs": 3, "rs": 1, "k": "kingN", "t": ["브가히야(killed)"]}, {"r": 33, "c": 7, "cs": 1, "rs": 1, "k": "yrN", "t": ["742~740"]}, {"r": 33, "c": 9, "cs": 1, "rs": 2, "k": "yrS", "t": ["751~736"]}, {"r": 33, "c": 10, "cs": 1, "rs": 2, "k": "kingS", "t": ["요담"]}, {"r": 33, "c": 12, "cs": 2, "rs": 7, "k": "prS", "t": ["미가"]}, {"r": 34, "c": 4, "cs": 2, "rs": 3, "k": "kingN", "t": ["베가(killed)"]}, {"r": 34, "c": 6, "cs": 1, "rs": 3, "k": "rev", "t": ["revolt"]}, {"r": 34, "c": 7, "cs": 1, "rs": 3, "k": "yrN", "t": ["752~732"]}, {"r": 35, "c": 9, "cs": 1, "rs": 3, "k": "yrS", "t": ["743~715"]}, {"r": 35, "c": 10, "cs": 1, "rs": 3, "k": "kingS", "t": ["아하스"]}, {"r": 36, "c": 0, "cs": 3, "rs": 1, "k": "prN", "t": ["오뎃"]}, {"r": 37, "c": 0, "cs": 3, "rs": 2, "k": "prN", "t": []}, {"r": 37, "c": 4, "cs": 2, "rs": 2, "k": "kingN", "t": ["호세아"]}, {"r": 37, "c": 6, "cs": 1, "rs": 2, "k": "rev", "t": ["revolt"]}, {"r": 37, "c": 7, "cs": 1, "rs": 2, "k": "yrN", "t": ["731~722"]}, {"r": 38, "c": 9, "cs": 1, "rs": 3, "k": "yrS", "t": ["728~699"]}, {"r": 38, "c": 10, "cs": 1, "rs": 3, "k": "kingS", "t": ["히스기야"]}, {"r": 39, "c": 0, "cs": 8, "rs": 9, "k": "desc", "t": ["북왕국은 초대왕 여로보암 때 부터 단과 벧엘에 정치적인 목적의 송아지 우상을 세운다. 세계사 적으로는 다윗 보다 더 뛰어난 왕인 오므리로 인하여 부흥 하였으나 오므리의 그러한 외교 정책으로 인하여 바알 숭배가 국가적 종교로 들어오게 된다. 예후로 인해서 회복할 수 있는 기회가 있었으나 여전히 여로보암의 길과 바알 숭배에서 벗어나진 못했다. 19명의 왕이 제위 하는 동안 9개의 왕조가 들어설 정도로 불안한 모습이었다. 호세아를 마지막 왕으로 722년 앗수르의 살만에셀(혹은 사르곤)에 의해 멸망당하게 된다."]}, {"r": 39, "c": 8, "cs": 1, "rs": 14, "k": "era", "t": ["유", "다", "왕", "국"]}, {"r": 40, "c": 12, "cs": 2, "rs": 3, "k": "prS", "t": []}, {"r": 41, "c": 9, "cs": 1, "rs": 3, "k": "yrS", "t": ["698~643"]}, {"r": 41, "c": 10, "cs": 1, "rs": 3, "k": "kingS", "t": ["므낫세"]}, {"r": 42, "c": 11, "cs": 1, "rs": 3, "k": "prS", "t": []}, {"r": 43, "c": 12, "cs": 2, "rs": 3, "k": "prS", "t": ["나훔", "스바냐", "훌다"]}, {"r": 44, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["642~640"]}, {"r": 44, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["아몬(killed)"]}, {"r": 45, "c": 9, "cs": 1, "rs": 2, "k": "yrS", "t": ["640~609"]}, {"r": 45, "c": 10, "cs": 1, "rs": 2, "k": "kingS", "t": ["요시야(killed)"]}, {"r": 45, "c": 11, "cs": 1, "rs": 8, "k": "prS", "t": ["예레미야"]}, {"r": 46, "c": 12, "cs": 2, "rs": 4, "k": "prS", "t": ["하박국"]}, {"r": 47, "c": 9, "cs": 1, "rs": 2, "k": "yrS", "t": ["609(3달)"]}, {"r": 47, "c": 10, "cs": 1, "rs": 2, "k": "kingS", "t": ["여호아하스", "(요아하스/살룸)"]}, {"r": 48, "c": 0, "cs": 8, "rs": 6, "k": "desc", "t": ["남왕국은 왕국의 분열 이후 20명의 왕이 재위하는 동안 다윗 왕조가 바뀌지 않고 유지 된다.(아달랴 제외) 북왕국과의 혼인으로 아달랴를 통해 바알 숭배가 들어오게 된다. 8명의 긍정적인 평가를 받은 왕들이 있었으나 남왕국도 므낫세 때에 가서는 하나님이 멸망시키기로 결정하실 지경으로 타락하게 된다. 그러나 하나님은 이러한 남왕국의 멸망을 결정하신 후에도 계속해서 회복을 준비하신다. 586년 바벨론 느부갓네살에 의해 성전이 파괴되어 멸망 당하게 된다."]}, {"r": 49, "c": 9, "cs": 1, "rs": 2, "k": "yrS", "t": ["609~598"]}, {"r": 49, "c": 10, "cs": 1, "rs": 2, "k": "kingS", "t": ["여호야김(엘리야김)"]}, {"r": 50, "c": 12, "cs": 1, "rs": 3, "k": "prS", "t": ["다니엘"]}, {"r": 50, "c": 13, "cs": 1, "rs": 1, "k": "prS", "t": []}, {"r": 51, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["597(3달)"]}, {"r": 51, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["여호야긴", "(여고냐, 고니야)"]}, {"r": 51, "c": 13, "cs": 1, "rs": 2, "k": "prS", "t": ["에스겔"]}, {"r": 52, "c": 9, "cs": 1, "rs": 1, "k": "yrS", "t": ["597~586"]}, {"r": 52, "c": 10, "cs": 1, "rs": 1, "k": "kingS", "t": ["시드기야(맛다니야)"]}, {"r": 53, "c": 8, "cs": 6, "rs": 1, "k": "foot", "t": []}], "nrow": 54}, "dynNames": {"1": "여로보암", "2": "바아사", "3": "시므리", "4": "오므리", "5": "예후", "6": "살룸", "7": "므나헴", "8": "베가", "9": "호세아"}};
+const EMB=(()=>{try{const o=JSON.parse(document.getElementById('saved-edits').textContent);return o&&o.id&&o.edits&&typeof o.edits==='object'?o:null}catch(e){return null}})();
+const RO=!!(EMB&&EMB.ro);if(RO)document.documentElement.classList.add('ro');
+const KEY=EMB?'wangjo-edits-v1:'+EMB.id:'wangjo-edits-v1';
+let D, edits={}, tab='tbl', sel=null, filt='all', yrSel=null, drag=null, moved=false, suppress=false;
+let hist=[],hi=-1,savedSnap='{}',qfilt='all';
+let qOn=true;try{qOn=localStorage.getItem('wangjo-qon')!=='0'}catch(e){}
+const qCls=k=>qOn&&k&&KC.Q[k.q]?' q-'+k.q:'';
+const sideSw='<span><i style="background:var(--north-fill);border-color:var(--north)"></i>북이스라엘</span><span><i style="background:var(--south-fill);border-color:var(--south)"></i>남유다</span><span><i style="background:var(--uni-fill);border-color:var(--uni)"></i>통일왕국</span>';
+function qLegend(){return '<label class="tg" for="qon"><input id="qon" type="checkbox"'+(qOn?' checked':'')+'> 선·악 색</label>'+(qOn?KC.QORDER.map(q=>'<span><i style="background:var(--q-'+q+')"></i>'+KC.Q[q].ko+'</span>').join(''):'')+(qOn?' <button type="button" id="palbtn" class="mini">'+(palOpen?'색 설정 닫기':'색 바꾸기')+'</button>':'')+(qOn&&palOpen?palPanel():'')}
+function palPanel(){return '<span class="palp">'+KC.QORDER.map(q=>'<label class="pl" for="pc-'+q+'"><input type="color" id="pc-'+q+'" data-pal="'+q+'" value="'+curHex(q)+'"> '+KC.Q[q].ko+'</label>').join('')+'<button type="button" id="palreset" class="mini">기본 색으로</button></span>'}
+let palOpen=false;
+let dragOn=!RO;try{dragOn=!RO&&matchMedia('(pointer:fine)').matches}catch(e){}
+const $=s=>document.querySelector(s), esc=KC.esc;
+const clone=o=>JSON.parse(JSON.stringify(o));
+if(RO)edits=clone(EMB.edits);else try{edits=JSON.parse(localStorage.getItem(KEY)||'null')||(EMB?clone(EMB.edits):{})}catch(e){edits=EMB?clone(EMB.edits):{}}
+function rebuild(){
+  D=clone(BASE);
+  Object.keys(edits).forEach(id=>{const e=edits[id],k=D.kings.find(x=>x.id===id);
+    if(k){Object.assign(k,e);const y=KC.parseYears(k.years);if(y){k.start=y.start;k.end=y.end}return}
+    const p=D.prophets.find(x=>x.id===id);if(p&&e){if(e.start!=null&&e.end!=null)p.span={start:+e.start,end:+e.end};if(e.lx)p.lx=+e.lx;if(e.lw)p.lw=+e.lw;if(e.color)p.color=e.color}});
+  applyPalette();
+}
+const snap=()=>JSON.stringify(edits);
+function pushHist(){const s=snap();if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>300)hist.shift();hi=hist.length-1}
+let lastKey={id:null,t:0};
+function apply(msg){lastKey.id=null;pushHist();saveEdits();rebuild();render();if(msg)toast(msg)}
+function undo(){lastKey.id=null;if(hi<=0)return;hi--;edits=JSON.parse(hist[hi]);saveEdits();rebuild();render();toast('되돌렸습니다')}
+function redo(){lastKey.id=null;if(hi>=hist.length-1)return;hi++;edits=JSON.parse(hist[hi]);saveEdits();rebuild();render();toast('다시 실행했습니다')}
+async function saveFile(name,data){
+  if(window.claude&&window.claude.use){
+    let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+    if(!dl)return 'blocked';
+    try{await dl.save({filename:name,data});return 'ok'}catch(e){return e&&e.code==='declined'?'declined':'blocked'}
+  }
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return 'ok'}catch(e){return 'blocked'}
+}
+function openSave(){
+  if($('#svdlg'))return;
+  const d=document.createElement('div');d.id='svdlg';
+  d.innerHTML='<div class="svbox" role="dialog" aria-label="저장 방법"><b>어떻게 저장할까요?</b>'+
+  '<button type="button" data-sv="edit"><b>편집용 HTML</b><small>수정한 내용이 들어 있고, 열어서 계속 고칠 수 있습니다. (왕조목록-저장.html)</small></button>'+
+  '<button type="button" data-sv="web"><b>웹 게시용 HTML</b><small>보기 전용입니다. 편집·저장 버튼이 없고, 웹에 올려 보여 주는 용도입니다. (왕조목록-웹.html)</small></button>'+
+  '<button type="button" data-sv="cancel" class="mini">취소</button></div>';
+  document.body.appendChild(d);
+}
+async function saveHtml(web){
+  saveEdits();
+  const root=document.documentElement.cloneNode(true);
+  root.querySelectorAll('script[src],#saved-edits,#svdlg,#dragtip').forEach(n=>n.remove());
+  const t=root.querySelector('#toast');if(t){t.hidden=true;t.textContent=''}
+  const s=document.createElement('script');s.type='application/json';s.id='saved-edits';
+  s.textContent=JSON.stringify(Object.assign({id:Date.now().toString(36),savedAt:new Date().toISOString(),edits},web?{ro:true}:{})).replace(/</g,'\\u003c');
+  const b=root.querySelector('body');b.insertBefore(s,b.firstChild);
+  let html,name;
+  if(web){html='<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+b.innerHTML;name='왕조목록-웹.html'}
+  else{html='<!doctype html>\n'+root.outerHTML;name='왕조목록-저장.html'}
+  const r=await saveFile(name,html);
+  if(r==='ok'){if(!web){savedSnap=snap();render()}toast(web?'웹 게시용 HTML로 저장했습니다 ('+name+')':'편집용 HTML로 저장했습니다 ('+name+')')}
+  else if(r==='declined')toast('저장을 취소했습니다');
+  else toast('이 화면에서는 파일 저장이 막혀 있습니다');
+}
+const TB_DEF=[{id:'undo',label:'되돌리기',title:'되돌리기 (Ctrl+Z)'},{id:'redo',label:'다시 실행',title:'다시 실행 (Ctrl+Y)'},{id:'save',label:'저장',title:'HTML로 저장 (Ctrl+S)',pri:1},{id:'theme',label:'화면 밝기',title:'밝은 화면과 어두운 화면 바꾸기'}];
+let tb=loadTb(),tbEdit=false;
+function loadTb(){try{const o=JSON.parse(localStorage.getItem('wangjo-toolbar-v1')||'null');if(Array.isArray(o)){const out=[];o.forEach(x=>{const d=TB_DEF.find(b=>b.id===(x&&x.id));if(d&&!out.find(y=>y.id===d.id))out.push({...d,label:String(x.label||d.label).slice(0,12)})});TB_DEF.forEach(d=>{if(!out.find(y=>y.id===d.id))out.push({...d})});return out}}catch(e){}return TB_DEF.map(d=>({...d}))}
+function saveTb(){try{localStorage.setItem('wangjo-toolbar-v1',JSON.stringify(tb.map(b=>({id:b.id,label:b.label}))))}catch(e){}}
+function renderTools(){
+  const el=$('#tools');
+  if(tbEdit){el.innerHTML='<span class="note">글자를 고치고 ◀ ▶로 순서를 바꾸세요</span>'+tb.map((b,i)=>`<span class="tbe"><button type="button" data-tbm="${i}:-1" aria-label="앞으로"${i===0?' disabled':''}>◀</button><input type="text" data-tbl="${i}" value="${esc(b.label)}" maxlength="12" size="${Math.max(4,b.label.length+1)}" aria-label="${esc(b.title)} 글자"><button type="button" data-tbm="${i}:1" aria-label="뒤로"${i===tb.length-1?' disabled':''}>▶</button></span>`).join('')+'<button type="button" id="tbreset">기본값</button><button type="button" id="tbdone" class="pri">완료</button>';return}
+  el.innerHTML=(RO?tb.filter(b=>b.id==='theme'):tb).map(b=>`<button id="${b.id}" type="button"${b.pri?' class="pri"':''} title="${esc(b.title)}">${esc(b.label)}</button>`).join('')+'<span id="dirty" class="note" aria-live="polite"></span><button id="tbedit" type="button" title="툴바 버튼의 글자와 순서 바꾸기" aria-label="툴바 편집">⚙</button>';
+}
+function fgFor(hex){return KC.fgOf(hex)==='#000'?'#111':'#fff'}
+function applyPalette(){const root=document.documentElement,p=edits._pal||{};KC.setPalette(p);KC.QORDER.forEach(q=>{if(p[q]){root.style.setProperty('--q-'+q,p[q]);root.style.setProperty('--q-'+q+'-fg',fgFor(p[q]))}else{root.style.removeProperty('--q-'+q);root.style.removeProperty('--q-'+q+'-fg')}})}
+function curHex(q){const e=edits._pal&&edits._pal[q];if(e)return e;let v='';try{v=getComputedStyle(document.documentElement).getPropertyValue('--q-'+q).trim()}catch(x){}return /^#[0-9a-f]{6}$/i.test(v)?v:KC.QBASE[q]}
+function itemHex(){if(!sel)return'#cccccc';if(sel.t==='k'){const k=kb()[sel.id];return k.color||(KC.Q[k.q]?KC.Q[k.q].bg:({N:'#fbdcd0',S:'#d6e6f8',U:'#fff0c2'})[k.side])}const p=D.prophets.find(x=>x.id===sel.id);return p.color||'#fbe7a1'}
+function saveEdits(){if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(edits))}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const kb=()=>KC.byId(D);
+const cls=s=>({N:'n',S:'s',U:'u'}[s]);
+
+/* ---------- 연표 ---------- */
+let T0=1051,T1=586;const TOP=46,PPY=4.2,W=1000;
+const Y=y=>TOP+(T0-y)*PPY;
+function rng(){let hi=1051,lo=586;D.kings.forEach(k=>{hi=Math.max(hi,k.start);lo=Math.min(lo,k.end)});D.prophets.forEach(p=>{const s=KC.prophetSpan(D,p);if(s){hi=Math.max(hi,s.start);lo=Math.min(lo,s.end)}});T0=Math.ceil(hi);T1=Math.floor(lo)}
+function fmtYears(k,s,e){const suf=(String(k.years).match(/\([^)]*\)$/)||[''])[0];return s===e?s+suf:s+'~'+e}
+function vtxt(cx,cy,str,fs,attrs){const ch=[...str],lh=fs*1.12,y0=cy-(ch.length-1)*lh/2;return `<text x="${cx}" y="${y0}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" ${attrs||''}>`+ch.map((c,i)=>`<tspan x="${cx}" dy="${i?lh:0}">${esc(c)}</tspan>`).join('')+'</text>'}
+function lanePack(items){
+  const L=items.map(i=>({...i,eff:Math.min(i.end,i.start-3.5)})).sort((a,b)=>b.start-a.start||a.eff-b.eff);
+  const out={};let cl=[],reach=Infinity;
+  const flush=()=>{const lanes=[];cl.forEach(it=>{let li=lanes.findIndex(le=>it.start<=le);if(li<0){li=lanes.length;lanes.push(0)}lanes[li]=it.eff;out[it.id]={lane:li}});cl.forEach(it=>out[it.id].n=lanes.length);cl=[];reach=Infinity};
+  L.forEach(it=>{if(cl.length&&it.start<=reach)flush();cl.push(it);reach=Math.min(reach,it.eff)});
+  flush();return out;
+}
+function timeline(){
+  rng();const H=TOP+(T0-T1)*PPY+30;
+  const X={prN:[0,120],N:[128,384],dyn:[388,402],ax:[408,492],S:[500,760],prS:[768,1000]};
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:880px" role="img" aria-label="통일왕국과 분열왕국의 연표">`;
+  s+=`<text x="${(X.prN[0]+X.prN[1])/2}" y="24" text-anchor="middle" font-size="13" font-weight="700">선지자 (북)</text>`;
+  s+=`<text x="${(X.N[0]+X.N[1])/2}" y="24" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--north)">북이스라엘</text>`;
+  s+=`<text x="${(X.S[0]+X.S[1])/2}" y="24" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--south)">남유다</text>`;
+  s+=`<text x="${(X.prS[0]+X.prS[1])/2}" y="24" text-anchor="middle" font-size="13" font-weight="700">선지자 (통일·남)</text>`;
+  // 시대 띠
+  const pc={'통일왕국':'var(--uni)','전쟁':'var(--north)','화해':'var(--pro)','단절':'var(--era)','유다왕국':'var(--south)'};
+  D.phases.forEach(p=>{const y0=Y(p.start),y1=Y(p.end);
+    s+=`<rect x="${X.ax[0]}" y="${y0}" width="${X.ax[1]-X.ax[0]}" height="${y1-y0}" style="fill:${pc[p.name]};fill-opacity:.16"/>`;
+    s+=vtxt(X.ax[0]+56,(y0+y1)/2,p.name,20,`font-weight="700" style="fill:${pc[p.name]}"`)});
+  // 눈금
+  for(let y=Math.floor(T0/10)*10;y>=Math.ceil(T1/10)*10;y-=10){const major=y%50===0,yy=Y(y);
+    s+=`<line x1="${major?0:X.ax[0]}" x2="${major?W:X.ax[0]+8}" y1="${yy}" y2="${yy}" style="stroke:var(--grid)" stroke-width="${major?1:1}"/>`;
+    if(major)s+=`<text x="${X.ax[0]+4}" y="${yy-3}" font-size="11" style="fill:var(--mute)" class="tick">BC ${y}</text>`}
+  // 왕
+  const b=kb();
+  const hd=(x,y,w,h)=>{if(!dragOn)return'';const q=Math.min(7,h/2),ix=w>30?6:0,bw=Math.min(6,w/3);return `<rect class="hd" data-h="top" x="${x+ix}" y="${y-2}" width="${w-2*ix}" height="${q+2}"/><rect class="hd" data-h="bot" x="${x+ix}" y="${y+h-q}" width="${w-2*ix}" height="${q+2}"/><rect class="hw" data-h="L" x="${x}" y="${y}" width="${bw}" height="${h}"/><rect class="hw" data-h="R" x="${x+w-bw}" y="${y}" width="${bw}" height="${h}"/>`};
+  const drawK=(k,x0,x1)=>{
+    x1=Math.max(x0+14,x1+(k.lw||0));{const sh=Math.max(-x0,Math.min(W-x1,k.lx||0));x0+=sh;x1+=sh}
+    const y0=Y(k.start),h=Math.max(14,(k.start-k.end)*PPY);
+    const sc=`var(--${k.side==='N'?'north':k.side==='S'?'south':'uni'})`,fl=k.color||(qOn&&KC.Q[k.q]?`var(--q-${k.q})`:`var(--${k.side==='N'?'north':k.side==='S'?'south':'uni'}-fill)`);
+    const pal=edits._pal||{},fgc=k.color?fgFor(k.color):(qOn&&KC.Q[k.q]&&pal[k.q]?fgFor(pal[k.q]):null),ts=fgc?` style="fill:${fgc}"`:'';
+    const st=`style="fill:${fl};stroke:${sc}"`;
+    const tag=(k.revolt?'◆':'')+k.name+(k.flag?' †':'');
+    let g=`<g class="kr${sel&&sel.t==='k'&&sel.id===k.id?' sel':''}" data-k="${k.id}"><title>${esc(KC.kingLabel(k))} ${esc(k.years)} BC</title><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${h}" rx="3" stroke-width="1.2" ${st}/>`;
+    const fs=(x1-x0)<100?11:12.5;
+    if(h>=34)g+=`<text x="${(x0+x1)/2}" y="${y0+h/2-1}" text-anchor="middle" font-size="${fs}" font-weight="700"${ts}>${esc(tag)}</text><text x="${(x0+x1)/2}" y="${y0+h/2+13}" text-anchor="middle" font-size="10.5" style="fill:${fgc||'var(--mute)'}">${esc(k.years)}</text>`;
+    else g+=`<text x="${(x0+x1)/2}" y="${y0+h/2+4}" text-anchor="middle" font-size="${fs-1}" font-weight="700"${ts}>${esc(tag)}</text>`;
+    return g+hd(x0,y0,x1-x0,h)+'</g>';
+  };
+  ['N','S'].forEach(sd=>{
+    const ks=D.kings.filter(k=>k.side===sd),pk=lanePack(ks),[a,z]=X[sd];
+    ks.forEach(k=>{const p=pk[k.id],w=(z-a)/p.n;s+=drawK(k,a+p.lane*w+1,a+(p.lane+1)*w-1)})});
+  D.kings.filter(k=>k.side==='U').forEach(k=>s+=drawK(k,X.N[0],X.S[1]));
+  // 왕조 띠
+  const dn=[...new Set(D.kings.filter(k=>k.side==='N').map(k=>k.dynasty))];
+  dn.forEach(d=>{const ks=D.kings.filter(k=>k.side==='N'&&k.dynasty===d),a=Math.max(...ks.map(k=>k.start)),z=Math.min(...ks.map(k=>k.end)),y0=Y(a),h=Math.max(14,Y(z)-y0);
+    s+=`<g><title>제${d}왕조 (${esc(D.dynNames[d])})</title><rect x="${X.dyn[0]}" y="${y0}" width="${X.dyn[1]-X.dyn[0]}" height="${h}" rx="2" style="fill:var(--north);fill-opacity:${d%2?.55:.3}"/><text x="${(X.dyn[0]+X.dyn[1])/2}" y="${y0+h/2+4}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--ink)">${d}</text></g>`});
+  // 선지자
+  const pl={N:[],S:[]};D.prophets.forEach(p=>{const sp=KC.prophetSpan(D,p);if(sp)(p.side==='N'?pl.N:pl.S).push({id:p.id,start:sp.start,end:sp.end,p})});
+  [['N',X.prN],['S',X.prS]].forEach(([sd,[a,z]])=>{const pk=lanePack(pl[sd].map(i=>({id:i.id,start:i.start,end:i.end})));
+    pl[sd].forEach(i=>{const q=pk[i.id],w=(z-a)/q.n;let x0=a+q.lane*w+1,x1=a+(q.lane+1)*w-1;x1=Math.max(x0+14,x1+(i.p.lw||0));{const sh=Math.max(-x0,Math.min(W-x1,i.p.lx||0));x0+=sh;x1+=sh}const y0=Y(i.start),h=Math.max(14,(i.start-i.end)*PPY);
+      const nm=i.p.name;const pts=i.p.color?` style="fill:${fgFor(i.p.color)}"`:'';const ok=h>=nm.length*13.5+4;
+      s+=`<g class="kr${sel&&sel.t==='p'&&sel.id===i.id?' sel':''}" data-p="${i.id}"><title>${esc(nm)} (추정 BC ${i.start}~${i.end})</title><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${h}" rx="3" stroke-width="1.2" style="fill:${i.p.color||'var(--pro-fill)'};stroke:var(--pro)"/>`+
+        (q.n<3&&(x1-x0)>=nm.length*12.5+6?`<text x="${(x0+x1)/2}" y="${y0+h/2}" text-anchor="middle" dominant-baseline="central" font-size="${h<20?10.5:12}" font-weight="${i.p.bold?800:500}"${pts}>${esc(nm)}</text>`:ok?vtxt((x0+x1)/2,y0+h/2,nm,12,`font-weight="${i.p.bold?800:500}"${pts}`):`<text x="${(x0+x1)/2}" y="${y0+h/2+4}" text-anchor="middle" font-size="9" font-weight="${i.p.bold?800:400}"${pts}>${esc(nm.slice(0,2))}</text>`)+hd(x0,y0,x1-x0,h)+'</g>'})});
+  // 조회선
+  if(yrSel){const yy=Y(yrSel);s+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" style="stroke:var(--warn)" stroke-width="2" stroke-dasharray="6 4"/><text x="${X.ax[0]+4}" y="${yy-5}" font-size="12" font-weight="700" style="fill:var(--warn)">BC ${yrSel}</text>`}
+  return s+'</svg>';
+}
+function viewTL(){
+  return `<div class="panel${dragOn?' dragon':''}"><div class="legend"><label class="tg" for="dragon"><input id="dragon" type="checkbox"${dragOn?' checked':''}> 끌어서 수정</label>${qLegend()}${qOn?'<span><i style="background:transparent;border:2px solid var(--north)"></i>북이스라엘 테두리</span><span><i style="background:transparent;border:2px solid var(--south)"></i>남유다 테두리</span><span><i style="background:transparent;border:2px solid var(--uni)"></i>통일왕국 테두리</span>':sideSw}<span><i style="background:var(--pro-fill);border-color:var(--pro)"></i>선지자</span><span>† 피살·자살</span><span>◆ 반역으로 즉위</span><span>북이스라엘 오른쪽 띠 = 왕조 번호</span></div>
+  ${dragOn?'<p class="note" style="margin:0 0 8px">막대를 위아래로 끌면 시기가 통째로 옮겨지고, 좌우로 끌면 위치만 옮겨집니다(연도는 그대로). 위·아래 끝을 끌면 시작·끝 연도가 바뀝니다. Shift를 누르고 끌면 상하좌우를 한꺼번에 움직입니다. 막대의 왼쪽·오른쪽 가장자리를 끌면 너비가 바뀝니다. 막대를 눌러 선택한 뒤 방향키로도 옮길 수 있습니다(↑↓ 1년, ←→ 좌우, Alt+←→ 너비, Shift를 누르면 10배). 정확한 숫자는 아래 시트에서 입력하세요.</p>':''}
+  <div class="scroll">${timeline()}</div>
+  <p class="note">막대 길이는 재위 기간입니다. 선지자 막대는 연도를 입력하지 않았으면 원문 표의 칸 위치를 같은 쪽 왕의 재위에 맞춰 환산한 추정 시기입니다.</p></div>`;
+}
+
+/* ---------- 연표 (원문 표 형식) ---------- */
+function viewTable(){
+  const g=D.grid,tot=g.colw.reduce((a,b)=>a+b,0);
+  const kBy={};D.kings.forEach(k=>kBy[k.side+'|'+k.rows[0]]=k);
+  const hits=new Set(yrSel?KC.reigningAt(D,yrSel).map(k=>k.id):[]);
+  const ph=new Set(yrSel?D.prophets.filter(p=>{const s=KC.prophetSpan(D,p);return s&&s.start>=yrSel&&yrSel>=s.end}).map(p=>p.id):[]);
+  const isSel=id=>sel&&sel.t==='k'&&sel.id===id;
+  const rows=Array.from({length:g.nrow-1},()=>[]);
+  g.cells.filter(c=>c.r<g.nrow-1).sort((a,b)=>a.r-b.r||a.c-b.c).forEach(c=>{
+    let inner,attr='',cl=c.k;
+    const kk=/^king([NSU])$/.exec(c.k),yy=/^yr([NSU])$/.exec(c.k);
+    const k=kk?kBy[kk[1]+'|'+c.r]:yy?kBy[yy[1]+'|'+c.r]:null;
+    if(k&&kk){
+      inner='<b class="kn">'+esc(k.name)+'</b>'+(k.alias?'<span class="al">('+esc(k.alias)+')</span>':'')+(k.flag?'<span class="fl">'+(k.flag==='killed'?'피살':'자살')+' · '+k.flag+'</span>':'')+(k.memo?'<span class="al">'+esc(k.memo)+'</span>':'');
+      attr=' data-k="'+k.id+'"';
+    }else if(k&&yy){inner=esc(k.years.replace('~',' ~ '));attr=' data-k="'+k.id+'"'}
+    else if(c.k==='prN'||c.k==='prS'){
+      inner=c.t.map(line=>{const p=D.prophets.find(p=>p.name===line&&p.rows[0]===c.r&&(c.c<=3?p.side==='N':p.side!=='N'));
+        return p?'<span class="pn'+(p.bold?' b':'')+(p.vert?' v':'')+(ph.has(p.id)?' hit':'')+'" data-p="'+p.id+'"'+(p.color?' style="background:'+p.color+';color:'+fgFor(p.color)+'"':'')+'>'+esc(line)+'</span>'+(p.span?'<small class="al">'+p.span.start+'~'+p.span.end+'</small>':''):esc(line)}).join('<br>');
+    }else if(c.k==='rev')inner='반역<small>revolt</small>';
+    else inner=c.t.map(esc).join('<br>');
+    if(k&&(hits.has(k.id)))cl+=' hit';
+    if(k&&kk)cl+=qCls(k);
+    if(c.k==='rev'){const rk=kBy['N|'+c.r];if(rk)cl+=qCls(rk)}
+    if(k&&isSel(k.id))cl+=' sel';
+    const sty=(k&&kk&&k.color)?' style="background:'+k.color+';color:'+fgFor(k.color)+'"':'';
+    rows[c.r].push('<td class="'+cl+'" colspan="'+c.cs+'" rowspan="'+c.rs+'"'+attr+sty+'>'+inner+'</td>');
+  });
+  const rh=g.rowh;
+  let h='<div class="panel"><div class="legend">'+qLegend()+(qOn?'':sideSw)+'<span><i style="background:var(--pro-fill);border-color:var(--pro)"></i>선지자</span><span>연도는 모두 BC</span></div>'+
+   '<div class="scroll"><table class="orig"><colgroup>'+g.colw.map(w=>'<col style="width:'+(100*w/tot).toFixed(2)+'%">').join('')+'</colgroup>'+
+   rows.map((r,i)=>'<tr style="height:'+Math.max(34,Math.round(rh[i]*0.0133*1.5))+'px">'+r.join('')+'</tr>').join('')+'</table></div>'+
+   '<p class="note">왕·연도·선지자를 누르면 자세한 내용이 아래에 열립니다. 위의 연도 조회를 쓰면 그 해의 왕과 선지자에 테두리가 생깁니다. 선지자 칸의 위치는 원문 그대로이고, 연도 숫자가 없는 칸은 같은 줄의 왕과 같은 시기입니다.</p></div>';
+  return h;
+}
+/* ---------- 왕 목록 ---------- */
+function viewKings(){
+  const seg=[['all','전체'],['U','통일왕국'],['N','북이스라엘'],['S','남유다']];
+  const qs=[['all','평가 전체'],['선','선한 왕'],['악','악한 왕'],['혼합','혼합']];
+  const ks=D.kings.filter(k=>(filt==='all'||k.side===filt)&&(qfilt==='all'||(KC.Q[k.q]&&KC.Q[k.q].grp===qfilt)));
+  return `<div class="panel"><div class="seg">${seg.map(([v,t])=>`<button type="button" data-f="${v}" aria-pressed="${filt===v}">${t}</button>`).join('')}</div><div class="seg">${qs.map(([v,t])=>`<button type="button" data-qf="${v}" aria-pressed="${qfilt===v}">${t}</button>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>구분</th><th>왕</th><th>평가</th><th>재위(BC)</th><th>표기</th><th>왕조</th><th>근거 구절</th></tr></thead><tbody>${
+    ks.map(k=>`<tr class="row" data-k="${k.id}"><td><span class="chip ${cls(k.side)}">${KC.SIDE[k.side]}</span></td><td><b>${esc(KC.kingLabel(k))}</b></td><td>${KC.Q[k.q]?`<span class="qchip q-${k.q}">${KC.qKo(k)}</span>`:''}</td><td class="num">${esc(k.years)}</td><td>${esc(KC.flagText(k))}</td><td>${k.side==='N'?'제'+k.dynasty+'왕조':''}</td><td class="note">${KC.refsOf(D,k.id).filter(r=>r.bk).map(r=>r.bk+' '+r.ch+':'+r.v).join(', ')}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* ---------- 선지자 ---------- */
+function viewPro(){
+  const b=kb();
+  const ps=D.prophets.map(p=>({p,sp:KC.prophetSpan(D,p)})).sort((a,c)=>((c.sp||{}).start||0)-((a.sp||{}).start||0));
+  return `<div class="panel"><p class="note">활동 시기는 원문 표의 위치를 같은 쪽 왕의 재위에 맞춰 환산한 추정입니다. 원문에는 선지자의 연도가 적혀 있지 않습니다.</p><div class="scroll"><table><thead><tr><th>선지자</th><th>소속</th><th>시기(BC)</th><th>함께 표시된 왕</th></tr></thead><tbody>${
+    ps.map(({p,sp})=>`<tr class="row" data-p="${p.id}"><td><b>${esc(p.name)}</b></td><td>${KC.SIDE[p.side]}</td><td class="num">${sp?sp.start+' ~ '+sp.end:''}${p.span?' <span class="chip">입력</span>':''}</td><td>${p.kings.map(i=>`<span class="chip ${cls(b[i].side)}" data-k="${i}">${esc(b[i].name)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* ---------- 내보내기 ---------- */
+let modName='왕조목록';
+function viewExp(){
+  const E=KC.buildEntries(D,{title:D.title});
+  return `<div class="panel exp">
+  <section><h3>마이스워드 모듈 만들기</h3>
+    <p class="note">지금 화면의 내용(수정한 연도와 메모 포함)으로 모듈 파일을 만듭니다. 책 모듈은 <b>.bok.mybible</b>, 저널 모듈은 <b>.jor.mybible</b>입니다. 만든 파일을 휴대폰의 마이스워드 폴더(mysword/books 또는 journals)에 넣으세요.</p>
+    <div class="btnrow"><label class="yr" for="mn">파일 이름 <input id="mn" type="text" value="${esc(modName)}" size="14"></label>
+    <button class="pri" type="button" data-dl="bok">책 모듈 받기</button><button class="pri" type="button" data-dl="jor">저널 모듈 받기</button></div>
+    <p class="note">미리보기 화면에서는 파일 받기가 막힐 수 있습니다. 그때는 이 앱을 HTML 파일로 저장해 브라우저에서 열어 쓰세요.</p></section>
+  <section><h3>저널에 붙여넣을 HTML (${E.length}개 항목)</h3>
+    <div class="btnrow">${E.map((e,i)=>`<button type="button" data-cp="${i}">${esc(e.title)}</button>`).join('')}</div>
+    <p class="note">누르면 해당 항목의 HTML이 복사됩니다. 마이스워드 저널의 편집 화면(HTML 보기)에 붙여넣으세요.</p></section>
+  <section><h3>데이터 백업</h3>
+    <div class="btnrow"><button type="button" id="jx">수정 내용 복사</button><button type="button" id="jm">붙여넣은 수정 내용 적용</button><button type="button" id="rs">모두 원래대로</button></div>
+    <textarea id="jt" placeholder="수정 내용(JSON)을 여기에 붙여넣고 '붙여넣은 수정 내용 적용'을 누르세요" aria-label="수정 내용"></textarea></section></div>`;
+}
+async function dlBytes(name,bytes){
+  const r=await saveFile(name,bytes);
+  toast(r==='ok'?name+' 만들었습니다':r==='declined'?'취소했습니다':'이 화면에서는 .mybible 파일 받기가 막혀 있습니다. 내려받은 HTML 파일에서 만드세요');
+}
+async function copyText(t,label){
+  try{await navigator.clipboard.writeText(t);toast(label+' 복사했습니다')}
+  catch(e){const ta=$('#jt');if(ta){ta.value=t;ta.select();toast('아래 칸에 넣었습니다. 직접 복사하세요')}else toast('복사가 막혀 있습니다')}
+}
+
+/* ---------- 시트 ---------- */
+function sheet(){
+  const sh=$('#sheet');if(!sel){sh.hidden=true;return}
+  sh.hidden=false;const b=kb();let h='<button class="x" type="button" id="cl">닫기</button>';
+  if(sel.t==='k'){
+    const k=b[sel.id];
+    h+=`<h2>${esc(KC.kingLabel(k))}</h2><div class="meta"><span class="chip ${cls(k.side)}">${KC.SIDE[k.side]}</span>${KC.Q[k.q]?` <span class="qchip q-${k.q}">${KC.qKo(k)}</span>`:''} BC ${esc(k.years)}${k.side==='N'?' · 제'+k.dynasty+'왕조 ('+esc(D.dynNames[k.dynasty])+')':''}${KC.flagText(k)?' · '+esc(KC.flagText(k)):''}</div>`;
+    const ps=D.prophets.filter(p=>p.kings.includes(k.id));
+    if(ps.length)h+=`<div class="vs"><b>같은 시기 선지자</b> ${ps.map(p=>`<span class="chip p" data-p="${p.id}">${esc(p.name)}</span>`).join(' ')}</div>`;
+    const other=D.kings.filter(o=>o.id!==k.id&&o.side!==k.side&&o.side!=='U'&&k.side!=='U'&&o.start>=k.end&&o.end<=k.start);
+    if(other.length)h+=`<div class="vs"><b>${k.side==='N'?'남유다':'북이스라엘'}에서 같은 때</b> ${other.map(o=>`<span class="chip ${cls(o.side)}" data-k="${o.id}">${esc(o.name)} ${esc(o.years)}</span>`).join(' ')}</div>`;
+    h+=KC.refsOf(D,k.id).map(r=>r.bk?`<div class="vs"><b>${esc(r.bk)} ${r.ch}:${r.v}</b> <q>${esc(r.text)}</q></div>`:`<div class="vs note">${esc(r.note)}</div>`).join('');
+    if(k.memo)h+=`<div class="vs"><b>메모</b> ${esc(k.memo)}</div>`;
+    h+=`<div class="edit yrs"><label for="e-s">시작 (BC)<input id="e-s" type="number" value="${k.start}" inputmode="numeric"></label><label for="e-e">끝 (BC)<input id="e-e" type="number" value="${k.end}" inputmode="numeric"></label><div class="btnrow"><button class="pri" type="button" id="sy">연도 적용</button><button type="button" id="rk">원래대로</button></div></div><div class="err" id="er"></div><div class="btnrow colrow"><label class="pl" for="e-col">이 항목의 색 <input type="color" id="e-col" value="${itemHex()}"></label><button type="button" id="colreset" class="mini">색 원래대로</button></div><div class="note">BC 연도는 이른 해가 큰 숫자입니다. 시작 931, 끝 910처럼 입력하세요.${edits[k.id]&&edits[k.id].years?' (수정됨)':''}</div>`;
+    h+=`<details style="margin-top:10px"><summary>이름·표기·메모 수정</summary><div class="edit">
+      <label for="e-name">이름<input id="e-name" type="text" value="${esc(k.name)}"></label>
+      <label for="e-alias">다른 이름<input id="e-alias" type="text" value="${esc(k.alias||'')}"></label>
+      <label for="e-flag">표기<select id="e-flag"><option value="">없음</option><option value="killed"${k.flag==='killed'?' selected':''}>피살 (killed)</option><option value="suicide"${k.flag==='suicide'?' selected':''}>자살 (suicide)</option></select></label>
+      <label for="e-q">선·악 평가<select id="e-q"><option value="">없음</option>${KC.QORDER.map(q=>`<option value="${q}"${k.q===q?' selected':''}>${KC.Q[q].ko}</option>`).join('')}</select></label>
+      <label for="e-memo">메모<input id="e-memo" type="text" value="${esc(k.memo||'')}"></label></div>
+      <div class="btnrow" style="margin-top:8px"><button class="pri" type="button" id="sv">저장</button></div></details>`;
+  }else{
+    const p=D.prophets.find(x=>x.id===sel.id),sp=KC.prophetSpan(D,p);
+    h+=`<h2>${esc(p.name)}</h2><div class="meta"><span class="chip p">${KC.SIDE[p.side]} 선지자</span> ${sp?(p.span?'BC '+sp.start+' ~ '+sp.end+' (입력)':'추정 BC '+sp.start+' ~ '+sp.end):''}</div><div class="edit yrs"><label for="e-s">시작 (BC)<input id="e-s" type="number" value="${sp?sp.start:''}" inputmode="numeric"></label><label for="e-e">끝 (BC)<input id="e-e" type="number" value="${sp?sp.end:''}" inputmode="numeric"></label><div class="btnrow"><button class="pri" type="button" id="sy">연도 적용</button><button type="button" id="rk">원래대로</button></div></div><div class="err" id="er"></div><div class="btnrow colrow"><label class="pl" for="e-col">이 항목의 색 <input type="color" id="e-col" value="${itemHex()}"></label><button type="button" id="colreset" class="mini">색 원래대로</button></div><div class="vs"><b>함께 표시된 왕</b> ${p.kings.map(i=>`<span class="chip ${cls(b[i].side)}" data-k="${i}">${esc(b[i].name)} ${esc(b[i].years)}</span>`).join(' ')}</div><p class="note">원문 표에는 이 선지자의 연도가 없고 칸의 위치만 있습니다. 연도를 입력하지 않으면 그 위치에서 환산한 추정 시기가 쓰입니다. '원래대로'를 누르면 추정 시기로 돌아갑니다.</p>`;
+  }
+  sh.innerHTML=h;
+}
+
+/* ---------- 연도 조회 ---------- */
+function lookup(){
+  rng();const v=parseInt($('#yr').value,10),el=$('#lk');
+  if(!v||v>T0||v<T1){yrSel=null;el.className='note';el.textContent=v?'BC '+T0+' ~ '+T1+' 사이의 해를 넣어 주세요.':'연도를 넣으면 그 해에 재위한 왕과 선지자가 나오고, 연표에 가로선이 그어집니다.';return render()}
+  yrSel=v;const ks=KC.reigningAt(D,v),ps=D.prophets.filter(p=>{const s=KC.prophetSpan(D,p);return s&&s.start>=v&&v>=s.end});
+  el.className='';
+  el.innerHTML=`<b>BC ${v}</b> <span class="note">${esc(KC.phaseAt(D,v))}</span> `+(ks.map(k=>`<span class="chip ${cls(k.side)}" data-k="${k.id}">${esc(k.name)}</span>`).join(' ')||'')+(ps.length?' <span class="note">선지자</span> '+ps.map(p=>`<span class="chip p" data-p="${p.id}">${esc(p.name)}</span>`).join(' '):'');
+  render();
+}
+
+function render(){
+  rng();
+  {const u=$('#undo'),r=$('#redo'),d=$('#dirty');if(u){u.disabled=hi<=0;r.disabled=hi>=hist.length-1;const dirty=snap()!==savedSnap;d.textContent=dirty?'저장 안 됨':'저장됨';d.style.color=dirty?'var(--warn)':'var(--mute)'}}
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#view').innerHTML={tbl:viewTable,tl:viewTL,kings:viewKings,pro:viewPro,exp:viewExp}[tab]();
+  const n=D.kings.filter(k=>k.side==='N').length,s=D.kings.filter(k=>k.side==='S').length;
+  $('#sum').textContent=`통일왕국 3명 · 북이스라엘 ${n}명 · 남유다 ${s}명 · 선지자 ${D.prophets.length}명 · 선한 왕 ${D.kings.filter(k=>KC.Q[k.q]&&KC.Q[k.q].grp==='선').length}명 · 악한 왕 ${D.kings.filter(k=>KC.Q[k.q]&&KC.Q[k.q].grp==='악').length}명 · BC ${T0} ~ ${T1}`;
+  sheet();
+}
+document.addEventListener('click',e=>{
+  if(suppress&&e.target.closest&&e.target.closest('.kr'))return;
+  const t=e.target;
+  const tbt=t.closest('[data-tab]');if(tbt){tab=tbt.dataset.tab;return render()}
+  const mv=t.closest('[data-tbm]');if(mv){if(!mv.disabled){const [i,dd]=mv.dataset.tbm.split(':').map(Number),j=i+dd;if(tb[j]){[tb[i],tb[j]]=[tb[j],tb[i]];saveTb();renderTools()}}return}
+  if(t.closest('#palbtn')){palOpen=!palOpen;return render()}
+  if(t.closest('#palreset')){delete edits._pal;return apply('기본 색으로 돌렸습니다')}
+  if(t.closest('#colreset')&&sel){const o=edits[sel.id];if(o){delete o.color;if(!Object.keys(o).length)delete edits[sel.id]}return apply('색을 원래대로 돌렸습니다')}
+  if(t.closest('#tbedit')){tbEdit=true;return renderTools()}
+  if(t.closest('#tbdone')){tbEdit=false;renderTools();return render()}
+  if(t.closest('#tbreset')){tb=TB_DEF.map(d=>({...d}));saveTb();return renderTools()}
+  const qf=t.closest('[data-qf]');if(qf){qfilt=qf.dataset.qf;return render()}
+  const f=t.closest('[data-f]');if(f){filt=f.dataset.f;return render()}
+  const kk=t.closest('[data-k]');if(kk){sel={t:'k',id:kk.dataset.k};render();return $('#sheet').scrollTop=0}
+  const pp=t.closest('[data-p]');if(pp){sel={t:'p',id:pp.dataset.p};render();return $('#sheet').scrollTop=0}
+  if(t.closest('#cl')){sel=null;return render()}
+  const dl=t.closest('[data-dl]');if(dl){const nm=($('#mn').value||'왕조목록').trim();modName=nm;const E=KC.buildEntries(D,{title:D.title});
+    const bytes=KC.buildMybible(E,KC.details(D,{name:nm,abbr:nm,readonly:dl.dataset.dl==='bok'?1:0}));return dlBytes(nm+'.'+dl.dataset.dl+'.mybible',bytes)}
+  const cp=t.closest('[data-cp]');if(cp){const E=KC.buildEntries(D,{title:D.title});return copyText(E[+cp.dataset.cp].content,E[+cp.dataset.cp].title)}
+  if(t.closest('#jx'))return copyText(JSON.stringify(edits),'수정 내용을');
+  if(t.closest('#jm')){try{const o=JSON.parse($('#jt').value);if(typeof o!=='object'||!o)throw 0;edits=o;apply('적용했습니다')}catch(x){toast('JSON 형식이 맞지 않습니다')}return}
+  if(t.closest('#rs')){edits={};sel=null;return apply('모두 원래대로 돌렸습니다')}
+  if(t.closest('#rk')&&sel){delete edits[sel.id];return apply('원래대로 돌렸습니다')}
+  if(t.closest('#sy')&&sel){
+    const s=parseInt($('#e-s').value,10),en=parseInt($('#e-e').value,10),er=$('#er');
+    if(!(s>0)||!(en>0)){er.textContent='시작과 끝 연도를 숫자로 입력해 주세요.';return}
+    if(s<en){er.textContent='BC 연도는 이른 해가 큰 숫자입니다. 시작이 끝보다 크거나 같아야 합니다.';return}
+    commitYears(sel.t,sel.id,s,en);return;
+  }
+  if(t.closest('#sv')&&sel){
+    const er=$('#er'),nm=$('#e-name').value.trim();if(!nm){er.textContent='이름을 적어 주세요.';return}
+    edits[sel.id]=Object.assign(edits[sel.id]||{},{name:nm,alias:$('#e-alias').value.trim(),flag:$('#e-flag').value,q:$('#e-q').value,memo:$('#e-memo').value.trim()});
+    apply('반영했습니다');
+  }
+  if(t.closest('#undo'))return undo();
+  if(t.closest('#redo'))return redo();
+  const sv=t.closest('[data-sv]');if(sv||t.id==='svdlg'){const m=sv&&sv.dataset.sv;const d=$('#svdlg');if(d)d.remove();if(m==='edit')return saveHtml(false);if(m==='web')return saveHtml(true);return}
+  if(t.closest('#save'))return openSave();
+  if(t.closest('#theme')){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';render()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='yr')lookup();
+  if(e.target.dataset&&e.target.dataset.pal){const q=e.target.dataset.pal,v=e.target.value;document.documentElement.style.setProperty('--q-'+q,v);document.documentElement.style.setProperty('--q-'+q+'-fg',fgFor(v))}
+  if(e.target.dataset&&e.target.dataset.tbl!==undefined){const i=+e.target.dataset.tbl;tb[i].label=e.target.value.trim()||TB_DEF.find(b=>b.id===tb[i].id).label;saveTb()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='dragon'){dragOn=e.target.checked;render()}if(e.target.id==='qon'){qOn=e.target.checked;try{localStorage.setItem('wangjo-qon',qOn?'1':'0')}catch(x){}render()}});
+function commitYears(tp,id,s,e){
+  if(tp==='k'){const k=kb()[id];edits[id]=Object.assign(edits[id]||{},{years:fmtYears(k,s,e)})}
+  else edits[id]=Object.assign(edits[id]||{},{start:s,end:e});
+  apply('BC '+s+(s===e?'':' ~ '+e)+' 로 바꿨습니다');
+}
+/* 막대 끌기 */
+function svgScale(){const s=document.querySelector('#view svg');return s?s.getBoundingClientRect().width/W:1}
+function tip(txt,x,y){let d=$('#dragtip');if(!txt){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='dragtip';document.body.appendChild(d)}d.textContent=txt;d.style.left=(x+14)+'px';d.style.top=(y+14)+'px'}
+function commitMove(tp,id,s,e,lx,yc,xc,lw,wc){
+  const o=edits[id]=edits[id]||{};
+  if(yc){if(tp==='k')o.years=fmtYears(kb()[id],s,e);else{o.start=s;o.end=e}}
+  if(xc){if(lx)o.lx=lx;else delete o.lx}
+  if(wc){if(lw)o.lw=lw;else delete o.lw}
+  if(!Object.keys(o).length)delete edits[id];
+  apply(wc&&!yc?'너비를 바꿨습니다':yc&&xc?'위치와 연도를 바꿨습니다':yc?'BC '+s+(s===e?'':' ~ '+e)+' 로 바꿨습니다':'좌우 위치를 옮겼습니다');
+}
+document.addEventListener('pointerdown',e=>{
+  if(tab!=='tl'||!dragOn||e.button>0)return;
+  const g=e.target.closest('.kr');if(!g)return;
+  const tp=g.dataset.k?'k':'p',id=g.dataset.k||g.dataset.p;
+  let cur,lx0,lw0;if(tp==='k'){cur=kb()[id];lx0=cur.lx||0;lw0=cur.lw||0}else{const p=D.prophets.find(x=>x.id===id);cur=KC.prophetSpan(D,p);lx0=p.lx||0;lw0=p.lw||0}
+  if(!cur)return;
+  const r=g.querySelector('rect');
+  drag={tp,id,mode:e.target.dataset.h||'move',x0:e.clientX,y0:e.clientY,s0:cur.start,e0:cur.end,ns:cur.start,ne:cur.end,lx0,nlx:lx0,lw0,nlw:lw0,axis:null,g,r,bx:+r.getAttribute('x'),bw:+r.getAttribute('width')};
+  moved=false;e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dxPx=e.clientX-drag.x0,dyPx=e.clientY-drag.y0;
+  if(!moved&&Math.hypot(dxPx,dyPx)>4){moved=true;drag.axis=drag.mode==='L'||drag.mode==='R'?'x':drag.mode!=='move'?'y':e.shiftKey?'xy':Math.abs(dxPx)>Math.abs(dyPx)?'x':'y'}
+  if(!moved)return;
+  const sc=svgScale();let s=drag.s0,en=drag.e0,dx=0;
+  if(drag.mode==='move'){
+    if(drag.axis!=='x'){const d=Math.round(dyPx/sc/PPY);s-=d;en-=d;if(s>T0){en-=s-T0;s=T0}if(en<T1){s+=T1-en;en=T1}}
+    if(drag.axis!=='y')dx=Math.max(-drag.bx,Math.min(W-drag.bx-drag.bw,Math.round(dxPx/sc)));
+  }else if(drag.mode==='L'||drag.mode==='R'){
+    let d=Math.round(dxPx/sc);
+    if(drag.mode==='R'){d=Math.max(14-drag.bw,Math.min(W-drag.bx-drag.bw,d));drag.nlx=drag.lx0;drag.nlw=drag.lw0+d;drag.r.setAttribute('width',drag.bw+d)}
+    else{d=Math.max(-drag.bx,Math.min(drag.bw-14,d));drag.nlx=drag.lx0+d;drag.nlw=drag.lw0-d;drag.r.setAttribute('x',drag.bx+d);drag.r.setAttribute('width',drag.bw-d)}
+    tip('너비 '+(drag.bw+(drag.mode==='R'?d:-d)),e.clientX,e.clientY);return;
+  }else if(drag.mode==='top')s=Math.max(drag.e0,Math.min(T0,s-Math.round(dyPx/sc/PPY)));
+  else en=Math.min(drag.s0,Math.max(T1,en-Math.round(dyPx/sc/PPY)));
+  drag.ns=s;drag.ne=en;drag.nlx=drag.lx0+dx;
+  if(drag.mode==='move')drag.g.setAttribute('transform','translate('+dx+','+((drag.s0-s)*PPY)+')');
+  else{drag.r.setAttribute('y',Y(s));drag.r.setAttribute('height',Math.max(14,(s-en)*PPY))}
+  tip(drag.axis==='x'?'좌우 위치 '+(dx>0?'+':'')+dx:'BC '+s+(s===en?'':' ~ '+en)+(dx?' · 좌우 '+(dx>0?'+':'')+dx:''),e.clientX,e.clientY);
+});
+window.addEventListener('pointerup',()=>{
+  if(!drag)return;const d=drag;drag=null;tip(null);
+  suppress=moved;setTimeout(()=>{suppress=false},60);
+  if(!moved)return;
+  const yc=d.ns!==d.s0||d.ne!==d.e0,xc=d.nlx!==d.lx0,wc=d.nlw!==d.lw0;
+  if(yc||xc||wc)commitMove(d.tp,d.id,d.ns,d.ne,d.nlx,yc,xc,d.nlw,wc);else render();
+});
+window.addEventListener('pointercancel',()=>{if(drag){drag=null;tip(null);render()}});
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;const tg=e.target;
+  if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)&&tg.type!=='checkbox')return;
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}else if(k==='s'){e.preventDefault();if(!RO)openSave()}
+});
+document.addEventListener('keydown',e=>{
+  if(tab!=='tl'||!dragOn||!sel||e.ctrlKey||e.metaKey)return;
+  const kc=e.key;if(kc!=='ArrowUp'&&kc!=='ArrowDown'&&kc!=='ArrowLeft'&&kc!=='ArrowRight')return;
+  if(e.altKey&&(kc==='ArrowUp'||kc==='ArrowDown'))return;
+  const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
+  const n=e.shiftKey?10:1,id=sel.id,o=edits[id]||{};let cur,lx0;
+  if(sel.t==='k'){cur=kb()[id];lx0=cur.lx||0}else{const p=D.prophets.find(x=>x.id===id);cur=p&&KC.prophetSpan(D,p);lx0=p?p.lx||0:0}
+  if(!cur)return;e.preventDefault();
+  const oo=Object.assign({},o);
+  if(kc==='ArrowUp'||kc==='ArrowDown'){
+    let d=kc==='ArrowUp'?n:-n;if(cur.end+d<1)d=1-cur.end;
+    const s=cur.start+d,en=cur.end+d;
+    if(sel.t==='k')oo.years=fmtYears(kb()[id],s,en);else{oo.start=s;oo.end=en}
+  }else{
+    const r=document.querySelector((sel.t==='k'?'g[data-k="':'g[data-p="')+id+'"] rect');if(!r)return;
+    const bx=+r.getAttribute('x'),bw=+r.getAttribute('width');
+    if(e.altKey){const it=sel.t==='k'?kb()[id]:D.prophets.find(x=>x.id===id),lw0=it.lw||0;
+      const d=Math.max(14-bw,Math.min(W-bx-bw,(kc==='ArrowRight'?n:-n)));const nw=lw0+d;if(nw)oo.lw=nw;else delete oo.lw}
+    else{const dx=Math.max(-bx,Math.min(W-bx-bw,(kc==='ArrowRight'?n:-n)));
+    const nl=lx0+dx;if(nl)oo.lx=nl;else delete oo.lx}
+  }
+  edits[id]=oo;if(!Object.keys(oo).length)delete edits[id];
+  const now=Date.now(),co=lastKey.id===id&&now-lastKey.t<800&&hi===hist.length-1&&hi>0;
+  if(co)hist[hi]=snap();else pushHist();
+  lastKey={id,t:now};saveEdits();rebuild();render();
+});
+document.addEventListener('change',e=>{
+  const tg=e.target;
+  if(tg.dataset&&tg.dataset.pal){edits._pal=Object.assign({},edits._pal,{[tg.dataset.pal]:tg.value});return apply('색을 바꿨습니다')}
+  if(tg.id==='e-col'&&sel){edits[sel.id]=Object.assign(edits[sel.id]||{},{color:tg.value});return apply('색을 바꿨습니다')}
+});
+hist=[snap()];hi=0;
+renderTools();rebuild();render();
+</script>
+
